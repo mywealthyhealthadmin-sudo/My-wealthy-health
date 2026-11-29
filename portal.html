@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wealthy Health | Centralized Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 font-sans">
+
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="bg-teal-700 text-white p-6 rounded-2xl shadow-lg mb-8 text-center">
+            <h1 class="text-3xl font-bold">My Wealthy Health | Centralized Operations Portal</h1>
+            <p class="text-teal-100 mt-2">Smart Multi-Tab Subscriber, Merchant & Auto-Ledger System</p>
+        </header>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button onclick="switchTab('admin')" class="bg-teal-800 text-white px-6 py-3 rounded-xl font-semibold shadow hover:bg-teal-900 transition">Admin & Management</button>
+            <button onclick="switchTab('subscriber')" class="bg-white text-teal-800 border-2 border-teal-800 px-6 py-3 rounded-xl font-semibold shadow hover:bg-teal-50 transition">Subscriber Registration & History</button>
+            <button onclick="switchTab('merchant')" class="bg-white text-teal-800 border-2 border-teal-800 px-6 py-3 rounded-xl font-semibold shadow hover:bg-teal-50 transition">Merchant Ledger & Entry</button>
+        </div>
+
+        <!-- 1. ADMIN SECTION -->
+        <div id="admin-tab" class="tab-content bg-white p-6 rounded-2xl shadow-md">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">Admin Dashboard</h2>
+            <div id="admin-login-box" class="max-w-sm mb-6">
+                <label class="block text-sm font-medium text-slate-600 mb-1">Enter Admin Password:</label>
+                <div class="flex gap-2">
+                    <input type="password" id="admin-pass" class="border p-2 rounded-lg w-full" placeholder="Password">
+                    <button onclick="verifyAdmin()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold">Login</button>
+                </div>
+                <p id="admin-error" class="text-red-500 text-sm mt-1 hidden">??? ???????! (Muz00293 ?????)</p>
+            </div>
+
+            <div id="admin-dashboard" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-teal-50 p-4 rounded-xl border border-teal-200 text-center">
+                        <h3 class="text-slate-500 text-sm">Total Subscribers</h3>
+                        <p id="stat-subscribers" class="text-3xl font-bold text-teal-800">0</p>
+                    </div>
+                    <div class="bg-teal-50 p-4 rounded-xl border border-teal-200 text-center">
+                        <h3 class="text-slate-500 text-sm">Total Merchants</h3>
+                        <p id="stat-merchants" class="text-3xl font-bold text-teal-800">0</p>
+                    </div>
+                    <div class="bg-teal-50 p-4 rounded-xl border border-teal-200 text-center">
+                        <h3 class="text-slate-500 text-sm">Total Transactions</h3>
+                        <p id="stat-visits" class="text-3xl font-bold text-teal-800">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SUBSCRIBER SECTION -->
+        <div id="subscriber-tab" class="tab-content bg-white p-6 rounded-2xl shadow-md hidden">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">Subscriber Registration & History</h2>
+            
+            <div class="bg-slate-50 p-4 rounded-xl border mb-6">
+                <h3 class="font-bold text-md text-slate-700 mb-3">Register New Subscriber (??????? ?????)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                    <input type="text" id="reg-sub-id" class="border p-2 rounded-lg" placeholder="Subscriber ID (e.g. SUB-101)">
+                    <input type="text" id="reg-sub-name" class="border p-2 rounded-lg" placeholder="1. Name (???)">
+                    <select id="reg-sub-gender" class="border p-2 rounded-lg bg-white">
+                        <option value="">2. Gender (????)</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="text" id="reg-sub-agedob" class="border p-2 rounded-lg" placeholder="3. Age / DOB (?? / ???? ??????)">
+                    <input type="text" id="reg-sub-aadhaar" class="border p-2 rounded-lg" placeholder="4. Aadhaar Number (???? ????)">
+                    <input type="text" id="reg-sub-mobile" class="border p-2 rounded-lg" placeholder="5. Mobile Number (?????? ????)">
+                    <input type="text" id="reg-sub-address" class="border p-2 rounded-lg md:col-span-3" placeholder="6. Full Address (????? ?????)">
+                    <input type="text" id="reg-sub-village" class="border p-2 rounded-lg" placeholder="7. Village (????)">
+                    <input type="text" id="reg-sub-taluka" class="border p-2 rounded-lg" placeholder="8. Taluka (??????)">
+                    <input type="text" id="reg-sub-district" class="border p-2 rounded-lg" placeholder="9. District (??????)">
+                    <input type="text" id="reg-sub-state" class="border p-2 rounded-lg" placeholder="10. State (?????)">
+                    <input type="number" id="reg-sub-family" class="border p-2 rounded-lg" placeholder="11. Family Members Count (???????? ???? ?????)">
+                    <select id="reg-sub-ayushman" class="border p-2 rounded-lg bg-white">
+                        <option value="">12. Ayushman Bharat Beneficiary? (???????? ????)</option>
+                        <option value="Yes">Yes (???)</option>
+                        <option value="No">No (????)</option>
+                    </select>
+                </div>
+                
+                <div class="bg-white p-3 rounded-xl border mb-3 flex items-start gap-3">
+                    <input type="checkbox" id="reg-sub-consent" class="w-5 h-5 text-teal-600 rounded mt-1">
+                    <label for="reg-sub-consent" class="text-xs text-slate-700 leading-relaxed font-medium">
+                        <strong>13. Subscriber Consent (????????? ?????? ???? ?????):</strong> ?? ?????? ?????????? 'My Wealthy Health' ???????????? ???? ?????? ?????????? ??? ?????? ???/???? ??????? ??????? ????? ????/????.
+                    </label>
+                </div>
+
+                <button onclick="registerSubscriber()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-emerald-700">Save Subscriber to Sheet</button>
+            </div>
+
+            <!-- Search Subscriber History -->
+            <div class="max-w-md mb-6">
+                <label class="block text-sm font-medium text-slate-600 mb-1">Search Subscriber ID:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="sub-search-id" class="border p-2 rounded-lg w-full" placeholder="e.g. SUB-101">
+                    <button onclick="searchSubscriber()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold">Check History</button>
+                </div>
+            </div>
+
+            <div id="sub-result" class="hidden">
+                <div class="bg-slate-100 p-4 rounded-xl mb-4">
+                    <p><strong>Total Visits:</strong> <span id="sub-total-visits">0</span></p>
+                    <p><strong>Total Discount Saved:</strong> ?<span id="sub-total-discount">0</span></p>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Visit History:</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-200">
+                                <th class="p-2 border">Date</th>
+                                <th class="p-2 border">Merchant ID</th>
+                                <th class="p-2 border">Bill Amount</th>
+                                <th class="p-2 border">Discount Received</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sub-history-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MERCHANT SECTION -->
+        <div id="merchant-tab" class="tab-content bg-white p-6 rounded-2xl shadow-md hidden">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">Merchant Registration & Ledger</h2>
+            
+            <!-- Register Merchant Form -->
+            <div class="bg-slate-50 p-4 rounded-xl border mb-6">
+                <h3 class="font-bold text-md text-slate-700 mb-3">Register New Merchant (???????????? ??????? ??????)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                    <input type="text" id="reg-mer-id" class="border p-2 rounded-lg" placeholder="Merchant ID (e.g. MER-501)">
+                    <input type="text" id="reg-mer-owner" class="border p-2 rounded-lg" placeholder="1. Owner Name (???????? ????)">
+                    <input type="text" id="reg-mer-business" class="border p-2 rounded-lg" placeholder="2. Business Name (???????? ????)">
+                    <input type="text" id="reg-mer-mobile" class="border p-2 rounded-lg" placeholder="3. Mobile Number (?????? ????)">
+                    <input type="text" id="reg-mer-whatsapp" class="border p-2 rounded-lg" placeholder="4. WhatsApp Number (????????? ???????)">
+                    <input type="text" id="reg-mer-email" class="border p-2 rounded-lg" placeholder="5. Email ID (???? ????)">
+                    <input type="text" id="reg-mer-address" class="border p-2 rounded-lg md:col-span-3" placeholder="6. Full Address (???????? ????? ?????)">
+                    <input type="text" id="reg-mer-pincode" class="border p-2 rounded-lg" placeholder="7. Pin Code (??????)">
+                    <input type="text" id="reg-mer-maps" class="border p-2 rounded-lg md:col-span-2" placeholder="8. Google Maps Location Link (???? ??????)">
+                    <input type="text" id="reg-mer-photo" class="border p-2 rounded-lg" placeholder="9. Shop Photo Link (???????? ????)">
+                    <input type="text" id="reg-mer-shopact" class="border p-2 rounded-lg" placeholder="10. Shop Act / Govt Certificate">
+                    <input type="text" id="reg-mer-fssai" class="border p-2 rounded-lg" placeholder="11. FSSAI License (??????????? ???????)">
+                    <input type="text" id="reg-mer-discount" class="border p-2 rounded-lg md:col-span-3" placeholder="12. Discount & Terms (???? ?????? ????????? ? ??? ?????)">
+                </div>
+                <button onclick="registerMerchant()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-emerald-700">Save Merchant to Sheet</button>
+            </div>
+
+            <div class="max-w-md mb-6">
+                <label class="block text-sm font-medium text-slate-600 mb-1">Enter Merchant ID for Ledger:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="mer-search-id" class="border p-2 rounded-lg w-full" placeholder="e.g. MER-501">
+                    <button onclick="searchMerchant()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold">View Ledger</button>
+                </div>
+            </div>
+
+            <!-- New Transaction Entry by Merchant -->
+            <div class="bg-slate-50 p-4 rounded-xl border mb-6">
+                <h3 class="font-bold text-md text-slate-700 mb-2">Record Customer Visit / Bill</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <input type="text" id="tx-sub-id" class="border p-2 rounded-lg" placeholder="Subscriber ID">
+                    <input type="number" id="tx-amount" class="border p-2 rounded-lg" placeholder="Bill Amount (?)">
+                    <input type="number" id="tx-discount" class="border p-2 rounded-lg" placeholder="Discount Given (?)">
+                    <button onclick="recordTransaction()" class="bg-emerald-600 text-white p-2 rounded-lg font-bold hover:bg-emerald-700">Save Transaction</button>
+                </div>
+            </div>
+
+            <div id="mer-result" class="hidden">
+                <div class="bg-slate-100 p-4 rounded-xl mb-4">
+                    <p><strong>Total Customers Served:</strong> <span id="mer-total-customers">0</span></p>
+                    <p><strong>Total Business Turnover:</strong> ?<span id="mer-total-business">0</span></p>
+                    <p><strong>Total Discount Given:</strong> ?<span id="mer-total-discount-given">0</span></p>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Customer Transactions List:</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-200">
+                                <th class="p-2 border">Date</th>
+                                <th class="p-2 border">Subscriber ID</th>
+                                <th class="p-2 border">Amount</th>
+                                <th class="p-2 border">Discount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mer-history-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwlGcaVdiCP-KxsNc3GcTiZtLjWwmTEpH-2uvYi3kf5HWPuH4dRlt1SoYPjzzFtsoPz/exec";
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+        }
+
+        function verifyAdmin() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === "Muz00293") {
+                document.getElementById('admin-login-box').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                loadAdminStats();
+            } else {
+                document.getElementById('admin-error').classList.remove('hidden');
+            }
+        }
+
+        async function loadAdminStats() {
+            try {
+                let res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "get_all_data" }) });
+                let json = await res.json();
+                if(json.status === "success") {
+                    document.getElementById('stat-visits').innerText = json.transactions.length;
+                    document.getElementById('stat-subscribers').innerText = json.subscribers.length;
+                    document.getElementById('stat-merchants').innerText = json.merchants.length;
+                }
+            } catch(e) { console.log("Error", e); }
+        }
+
+        async function registerSubscriber() {
+            let payload = {
+                action: "add_subscriber",
+                subscriberId: document.getElementById('reg-sub-id').value.trim(),
+                name: document.getElementById('reg-sub-name').value.trim(),
+                gender: document.getElementById('reg-sub-gender').value,
+                ageDob: document.getElementById('reg-sub-agedob').value.trim(),
+                aadhaar: "[Aadhaar Redacted]",
+                mobile: document.getElementById('reg-sub-mobile').value.trim(),
+                fullAddress: document.getElementById('reg-sub-address').value.trim(),
+                village: document.getElementById('reg-sub-village').value.trim(),
+                taluka: document.getElementById('reg-sub-taluka').value.trim(),
+                district: document.getElementById('reg-sub-district').value.trim(),
+                state: document.getElementById('reg-sub-state').value.trim(),
+                familyMembers: document.getElementById('reg-sub-family').value.trim(),
+                ayushmanBharat: document.getElementById('reg-sub-ayushman').value,
+                consent: document.getElementById('reg-sub-consent').checked ? "Yes" : "No",
+                qrCode: "QR-" + document.getElementById('reg-sub-id').value.trim()
+            };
+            if(!payload.subscriberId || !payload.name) return alert("Subscriber ID ?? Name ???? ????? ??!");
+            
+            let res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+            let json = await res.json();
+            if(json.status === "success") alert("Subscriber ??????????? ??? ?? ???!");
+        }
+
+        async function registerMerchant() {
+            let payload = {
+                action: "add_merchant",
+                merchantId: document.getElementById('reg-mer-id').value.trim(),
+                ownerName: document.getElementById('reg-mer-owner').value.trim(),
+                businessName: document.getElementById('reg-mer-business').value.trim(),
+                mobile: document.getElementById('reg-mer-mobile').value.trim(),
+                whatsapp: document.getElementById('reg-mer-whatsapp').value.trim(),
+                email: document.getElementById('reg-mer-email').value.trim(),
+                fullAddress: document.getElementById('reg-mer-address').value.trim(),
+                pinCode: document.getElementById('reg-mer-pincode').value.trim(),
+                mapsLink: document.getElementById('reg-mer-maps').value.trim(),
+                shopPhoto: document.getElementById('reg-mer-photo').value.trim(),
+                shopAct: document.getElementById('reg-mer-shopact').value.trim(),
+                fssai: document.getElementById('reg-mer-fssai').value.trim(),
+                discountTerms: document.getElementById('reg-mer-discount').value.trim()
+            };
+            if(!payload.merchantId || !payload.businessName) return alert("Merchant ID ?? Business Name ???? ????? ??!");
+            
+            let res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+            let json = await res.json();
+            if(json.status === "success") alert("Merchant ?? ??? ??????? ??????????? ??? ?? ???!");
+        }
+
+        async function searchSubscriber() {
+            let subId = document.getElementById('sub-search-id').value.trim();
+            if(!subId) return alert("Subscriber ID ?????!");
+            
+            let res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "get_all_data" }) });
+            let json = await res.json();
+            if(json.status === "success") {
+                let visits = json.transactions.filter(item => item.subscriberId.toLowerCase() === subId.toLowerCase());
+                document.getElementById('sub-total-visits').innerText = visits.length;
+                let totalDisc = visits.reduce((sum, item) => sum + Number(item.discount || 0), 0);
+                document.getElementById('sub-total-discount').innerText = totalDisc;
+                
+                let tbody = document.getElementById('sub-history-table');
+                tbody.innerHTML = "";
+                visits.forEach(v => {
+                    tbody.innerHTML += `<tr class="border-b"><td class="p-2 border">${new Date(v.timestamp).toLocaleDateString()}</td><td class="p-2 border">${v.merchantId}</td><td class="p-2 border">?${v.amount}</td><td class="p-2 border">?${v.discount}</td></tr>`;
+                });
+                document.getElementById('sub-result').classList.remove('hidden');
+            }
+        }
+
+        async function searchMerchant() {
+            let merId = document.getElementById('mer-search-id').value.trim();
+            if(!merId) return alert("Merchant ID ?????!");
+            
+            let res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "get_all_data" }) });
+            let json = await res.json();
+            if(json.status === "success") {
+                let txs = json.transactions.filter(item => item.merchantId.toLowerCase() === merId.toLowerCase());
+                let uniqueCust = [...new Set(txs.map(item => item.subscriberId))].filter(Boolean);
+                document.getElementById('mer-total-customers').innerText = uniqueCust.length;
+                let totalBus = txs.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+                document.getElementById('mer-total-business').innerText = totalBus;
+                let totalDiscGiven = txs.reduce((sum, item) => sum + Number(item.discount || 0), 0);
+                document.getElementById('mer-total-discount-given').innerText = totalDiscGiven;
+                
+                let tbody = document.getElementById('mer-history-table');
+                tbody.innerHTML = "";
+                txs.forEach(t => {
+                    tbody.innerHTML += `<tr class="border-b"><td class="p-2 border">${new Date(t.timestamp).toLocaleDateString()}</td><td class="p-2 border">${t.subscriberId}</td><td class="p-2 border">?${t.amount}</td><td class="p-2 border">?${t.discount}</td></tr>`;
+                });
+                document.getElementById('mer-result').classList.remove('hidden');
+            }
+        }
+
+        async function recordTransaction() {
+            let merId = document.getElementById('mer-search-id').value.trim();
+            let subId = document.getElementById('tx-sub-id').value.trim();
+            let amount = document.getElementById('tx-amount').value;
+            let discount = document.getElementById('tx-discount').value;
+
+            if(!merId || !subId || !amount) return alert("????? Merchant ID, Subscriber ID ?? Amount ????!");
+
+            let payload = { action: "add_visit", subscriberId: subId, merchantId: merId, amount: amount, discount: discount || 0 };
+            let res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+            let json = await res.json();
+            if(json.status === "success") {
+                alert("??????????? ???? ??? ??? ??? ?? ???!");
+                searchMerchant();
+            }
+        }
+    </script>
+</body>
+</html>
