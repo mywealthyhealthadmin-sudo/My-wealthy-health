@@ -117,22 +117,19 @@
                             <h3 class="text-center mb-4" style="color:#006a60;"><i class="fas fa-shield-alt me-2"></i>Portal Login</h3>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Login Role</label>
-                                <select id="login-role" class="form-select" onchange="toggleCredFields()">
+                                <select id="login-role" class="form-select">
                                     <option value="admin">Admin (Master Control)</option>
                                     <option value="sales">Sales Executive</option>
                                     <option value="merchant">Merchant (Card Verification & Billing)</option>
-                                    <option value="directory">Subscriber Merchant Directory (QR View)</option>
                                 </select>
                             </div>
-                            <div id="cred-fields">
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">User ID / Username</label>
-                                    <input type="text" id="login-id" class="form-control" placeholder="e.g. MWH-EXC-1001 or MER-12345">
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">Password</label>
-                                    <input type="password" id="login-pass" class="form-control" placeholder="Enter Password">
-                                </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">User ID / Username</label>
+                                <input type="text" id="login-id" class="form-control" placeholder="e.g. admin or MWH-EXC-1001">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Password</label>
+                                <input type="password" id="login-pass" class="form-control" placeholder="Enter Password">
                             </div>
                             <button class="btn btn-teal w-100 py-2 fw-bold" onclick="handleLogin()">Continue</button>
                         </div>
@@ -141,21 +138,10 @@
             `;
         }
 
-        function toggleCredFields() {
-            const role = document.getElementById('login-role').value;
-            document.getElementById('cred-fields').style.display = (role === 'directory') ? 'none' : 'block';
-        }
-
         async function handleLogin() {
             const role = document.getElementById('login-role').value;
             const id = document.getElementById('login-id').value.trim();
             const pass = document.getElementById('login-pass').value.trim();
-
-            if (role === 'directory') {
-                setCurrentUser({ role: 'directory', name: 'Subscriber' });
-                renderMerchantDirectory();
-                return;
-            }
 
             if (role === 'admin') {
                 if (pass === 'Password00293') {
@@ -203,17 +189,17 @@
                 </div>
 
                 <ul class="nav nav-tabs mb-3" id="adminTabs">
-                    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-subs">Subscribers (${db.subscribers.length})</a></li>
+                    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-subs">Subscribers Directory (${db.subscribers.length})</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-sub">+ Add Subscriber</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-sales">Sales Team (${db.sales.length})</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-sales">+ Add Sales Executive</a></li>
-                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-merch">Merchants (${db.merchants.length})</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-merch">Merchants Directory (${db.merchants.length})</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-merch">+ Add Merchant</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-bills">Billing Logs (${db.bills.length})</a></li>
                 </ul>
 
                 <div class="tab-content">
-                    <!-- SUBSCRIBERS TAB -->
+                    <!-- SUBSCRIBERS DIRECTORY TAB (Admin Only) -->
                     <div class="tab-pane fade show active" id="tab-subs">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover align-middle">
@@ -331,7 +317,7 @@
                         </div>
                     </div>
 
-                    <!-- MERCHANTS TAB -->
+                    <!-- MERCHANTS DIRECTORY TAB (Admin Only) -->
                     <div class="tab-pane fade" id="tab-merch">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover">
@@ -654,66 +640,12 @@
             }
         }
 
-        async function renderMerchantDirectory() {
-            document.getElementById('nav-auth-section').innerHTML = `
-                <button class="btn btn-outline-secondary btn-sm" onclick="logoutUser()">Back to Login</button>
-            `;
-            const db = await fetchCloudData();
-            window.allMerchants = db.merchants;
-
-            document.getElementById('app-container').innerHTML = `
-                <h3 class="mb-3 fw-bold" style="color:#006a60;">Find Partner Merchants (Directory)</h3>
-                <div class="card p-3 mb-4">
-                    <div class="row g-2">
-                        <div class="col-md-3"><input type="text" id="f_state" class="form-control" placeholder="Filter by State" onkeyup="filterMerchants()"></div>
-                        <div class="col-md-3"><input type="text" id="f_dist" class="form-control" placeholder="Filter by District" onkeyup="filterMerchants()"></div>
-                        <div class="col-md-3"><input type="text" id="f_city" class="form-control" placeholder="Filter by City" onkeyup="filterMerchants()"></div>
-                        <div class="col-md-3">
-                            <select id="f_cat" class="form-select" onchange="filterMerchants()">
-                                <option value="">All Categories</option>
-                                ${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row g-3" id="merchant_cards"></div>
-            `;
-            filterMerchants();
-        }
-
-        function filterMerchants() {
-            const st = document.getElementById('f_state').value.toLowerCase();
-            const dt = document.getElementById('f_dist').value.toLowerCase();
-            const ct = document.getElementById('f_city').value.toLowerCase();
-            const cat = document.getElementById('f_cat').value;
-
-            const filtered = (window.allMerchants || []).filter(m =>
-                (!st || String(m['State']).toLowerCase().includes(st)) &&
-                (!dt || String(m['District']).toLowerCase().includes(dt)) &&
-                (!ct || String(m['City']).toLowerCase().includes(ct)) &&
-                (!cat || m['Category'] === cat)
-            );
-
-            document.getElementById('merchant_cards').innerHTML = filtered.map(m => `
-                <div class="col-md-4">
-                    <div class="card p-3 h-100">
-                        <span class="badge bg-success mb-2 align-self-start">${m['Category']}</span>
-                        <h5>${m['Shop Name']}</h5>
-                        <p class="text-muted small mb-1"><b>Owner:</b> ${m['Shop Owner']} | <b>Mobile:</b> ${m['Mobile No.']}</p>
-                        <p class="text-muted small mb-2">${m['Shop Full Address']}, ${m['City']}, ${m['District']}, ${m['State']} - ${m['Pincode']}</p>
-                        ${m['Google Map Locarion'] ? `<a href="${m['Google Map Locarion']}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto"><i class="fas fa-map-marker-alt me-1"></i>Open Google Map Directions</a>` : ''}
-                    </div>
-                </div>
-            `).join('') || '<div class="col-12 text-center text-muted">No merchants found.</div>';
-        }
-
         window.onload = function() {
             const user = getCurrentUser();
             if (user) {
                 if (user.role === 'admin') renderAdminDashboard();
                 else if (user.role === 'sales') renderSalesDashboard();
                 else if (user.role === 'merchant') renderMerchantDashboard();
-                else if (user.role === 'directory') renderMerchantDirectory();
             } else {
                 renderLogin();
             }
