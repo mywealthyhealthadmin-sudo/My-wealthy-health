@@ -38,19 +38,19 @@
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxg5nM_HJp0NDaNgm9juk3Ep72E0Ykatejzch1MX1N6pFXi4Ibw275acpU8Dm/exec";
 
         const SHOP_CATEGORIES = [
-            "Pathology", "Diagnostic Center", "Hospital", "Clinic", "Pharmacy / Medical Store",
-            "Dental Clinic", "Eye Care / Opticals", "Physiotherapy", "Ayurvedic Center", "Homeopathy",
-            "Grocery / Kirana", "Supermarket", "Fruits & Vegetables", "Dairy & Sweets", "Bakery",
-            "Restaurant / Hotel", "Cafe / Fast Food", "Garments / Clothing", "Footwear", "Electronics",
-            "Mobile & Accessories", "Furniture", "Home Appliances", "Hardware Shop", "Paint & Sanitary",
-            "Jewellery", "Cosmetics & Salon", "Gym & Fitness", "Bookstore & Stationery", "Coaching / Institute",
-            "Automobile Service", "Car / Bike Showroom", "Tyre & Battery", "Petrol Pump", "Travel Agency",
-            "Courier & Logistics", "Printing & Xerox", "Photography Studio", "Event Management", "Tailor & Boutique",
-            "Dry Cleaners", "Watch & Repair", "Gift & Toys", "Sports Shop", "Pet Shop",
-            "Solar & Electricals", "Agricultural Store", "Seeds & Fertilizers", "Construction Material", "General Store"
+            "Pathology", "Medical Store", "Ultrasound", "X-Ray", "CT-Scan", "MRI", "Ambulance", 
+            "Footware", "R.O. Purifier", "Electrician", "Plumber", "Super Market", "CSC Centre", 
+            "Hotel", "Bike Showroom", "EV Bike Showroom", "Car Showroom", "Mobile Shop", "Electronics Shop", 
+            "Beauty Parlour", "Salon", "Garments Showroom", "Stationary Shop", "Fertilizer Shop", 
+            "Tuition Classes", "Gym", "Bike Service Centre", "Car Service Centre", "Washing Centre", 
+            "Tractor Service Centre", "Marriage/Multi Purpose Hall", "Furniture Mall", "Solar Panel Shop", 
+            "Travel Agency", "Tyre Showroom", "Optical Shop", "Sweet Mart", "Boutique", "Driving School", 
+            "Gift Shop", "Computer Institute", "Legal Associates/Advocate", "Notary", "Building Material Suppliers", 
+            "Massage And Foot Reflexology", "Veterinarian Doctor", "Computer Shop", "Petrol Pump", 
+            "Ice Cream Parlour", "Hardware Shop", "Charted Accountant"
         ];
 
-        let cachedDB = { subscribers: [], merchants: [], sales: [], admins: [], inventory: [], bills: [] };
+        let cachedDB = { subscribers: [], merchants: [], sales: [], bills: [] };
 
         function showLoader(show) {
             document.getElementById('loader').style.display = show ? 'flex' : 'none';
@@ -218,29 +218,27 @@
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover align-middle">
                                 <thead class="table-light">
-                                    <tr><th>Sub ID</th><th>Card No</th><th>Name</th><th>Mobile</th><th>District / Pin</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Sales ID</th></tr>
+                                    <tr><th>Sub ID</th><th>Name</th><th>Mobile</th><th>District / Pin</th><th>Validity</th><th>Status</th><th>Sales ID</th></tr>
                                 </thead>
                                 <tbody>
                                     ${db.subscribers.map(s => {
                                         const st = checkValidity(s['Card End Date']);
                                         return `<tr>
                                             <td><b>${s['Subscriber ID'] || ''}</b></td>
-                                            <td>${s['Card Number'] || '-'}</td>
                                             <td>${s['Full Name'] || ''}</td>
                                             <td>${s['Mobile Number'] || ''}</td>
                                             <td>${s['District'] || ''} (${s['Pin Code'] || ''})</td>
-                                            <td>${String(s['Card Start Date'] || '').slice(0,10)}</td>
-                                            <td>${String(s['Card End Date'] || '').slice(0,10)}</td>
+                                            <td>${String(s['Card Start Date'] || '').slice(0,10)} to ${String(s['Card End Date'] || '').slice(0,10)}</td>
                                             <td><span class="badge ${st === 'Active' ? 'bg-success' : 'bg-danger'}">${st}</span></td>
                                             <td>${s['Sales Executive ID'] || 'Admin'}</td>
                                         </tr>`;
-                                    }).join('') || '<tr><td colspan="9" class="text-center">No subscribers found.</td></tr>'}
+                                    }).join('') || '<tr><td colspan="7" class="text-center">No subscribers found.</td></tr>'}
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- ADMIN ADD SUBSCRIBER (Auto ID) -->
+                    <!-- ADMIN ADD SUBSCRIBER -->
                     <div class="tab-pane fade" id="tab-add-sub">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Admin: Register New Subscriber</h5>
@@ -249,26 +247,46 @@
                                     <label class="form-label">Subscriber ID (Auto) *</label>
                                     <input type="text" id="adm_sub_id" class="form-control bg-light fw-bold" value="MWH-${Math.floor(100000 + Math.random() * 900000)}" readonly>
                                 </div>
-                                <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="adm_s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
-                                <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="adm_s_start" class="form-control" value="${new Date().toISOString().split('T')[0]}"></div>
-                                <div class="col-md-4"><label class="form-label">Card End Date *</label><input type="date" id="adm_s_end" class="form-control" value="${new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0]}"></div>
-                                
-                                <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="adm_s_name" class="form-control"></div>
-                                <div class="col-md-2"><label class="form-label">Gender</label><select id="adm_s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
-                                <div class="col-md-2"><label class="form-label">Age</label><input type="number" id="adm_s_age" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="adm_s_name" class="form-control" placeholder="Full Name"></div>
+                                <div class="col-md-2"><label class="form-label">Gender *</label><select id="adm_s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                                <div class="col-md-2"><label class="form-label">Age *</label><input type="number" id="adm_s_age" class="form-control" placeholder="Age"></div>
                                 <div class="col-md-4"><label class="form-label">Date of Birth</label><input type="date" id="adm_s_dob" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Mobile No. *</label><input type="tel" id="adm_s_mob" class="form-control" placeholder="10-digit mobile"></div>
+                                <div class="col-md-4"><label class="form-label">Aadhar No. (Last 4 Digit Only) *</label><input type="text" id="adm_s_aadhaar" maxlength="4" class="form-control" placeholder="XXXX"></div>
 
-                                <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="adm_s_mob" class="form-control"></div>
-                                <div class="col-md-4"><label class="form-label">Aadhaar Last 4 Digits *</label><input type="text" id="adm_s_aadhaar" maxlength="4" class="form-control" placeholder="XXXX"></div>
-                                <div class="col-md-2"><label class="form-label">Family Members</label><input type="number" id="adm_s_fam" class="form-control" value="1"></div>
-                                <div class="col-md-2"><label class="form-label">Ayushman Card?</label><select id="adm_s_ayush" class="form-select"><option>No</option><option>Yes</option></select></div>
+                                <div class="col-md-12"><label class="form-label">Full Address *</label><input type="text" id="adm_s_addr" class="form-control" placeholder="Full Address"></div>
+                                <div class="col-md-3"><label class="form-label">Village *</label><input type="text" id="adm_s_vill" class="form-control" placeholder="Village"></div>
+                                <div class="col-md-3"><label class="form-label">Taluka *</label><input type="text" id="adm_s_tal" class="form-control" placeholder="Taluka"></div>
+                                <div class="col-md-2"><label class="form-label">District *</label><input type="text" id="adm_s_dist" class="form-control" placeholder="District"></div>
+                                <div class="col-md-2"><label class="form-label">State *</label><input type="text" id="adm_s_state" class="form-control" placeholder="State"></div>
+                                <div class="col-md-2"><label class="form-label">Pin Code *</label><input type="text" id="adm_s_pin" class="form-control" placeholder="Pin Code"></div>
 
-                                <div class="col-md-12"><label class="form-label">Full Address</label><input type="text" id="adm_s_addr" class="form-control"></div>
-                                <div class="col-md-3"><label class="form-label">Village / City</label><input type="text" id="adm_s_vill" class="form-control"></div>
-                                <div class="col-md-3"><label class="form-label">Taluka</label><input type="text" id="adm_s_tal" class="form-control"></div>
-                                <div class="col-md-2"><label class="form-label">District *</label><input type="text" id="adm_s_dist" class="form-control"></div>
-                                <div class="col-md-2"><label class="form-label">State *</label><input type="text" id="adm_s_state" class="form-control"></div>
-                                <div class="col-md-2"><label class="form-label">Pin Code *</label><input type="text" id="adm_s_pin" class="form-control"></div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Number Of Family Members *</label>
+                                    <select id="adm_s_fam" class="form-select">
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4 or More">4 or More the 4</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Aayushyaman Bharat Card Beneficiary *</label>
+                                    <select id="adm_s_ayush" class="form-select">
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                        <option value="Dont Know">Dont Know</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 mt-3">
+                                    <div class="form-check p-3 bg-light rounded border">
+                                        <input class="form-check-input mt-1" type="checkbox" id="adm_s_consent" checked>
+                                        <label class="form-check-label small fw-semibold text-dark" for="adm_s_consent">
+                                            Subscriber Consent - I voluntarily agree to become a member of My Wealthy Health and consent to the collection and use of my personal information for membership purposes. I agree to the use of my Unique Card ID and QR Code for identification and authorize sharing my name and membership validity status with authorized merchants. I accept the applicable terms and conditions.
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
                             <button class="btn btn-teal mt-3 px-4 py-2 fw-bold" onclick="adminSaveSubscriber()">Save Subscriber (Admin)</button>
                         </div>
@@ -295,7 +313,7 @@
                         </div>
                     </div>
 
-                    <!-- ADD SALES EXECUTIVE (Auto ID) -->
+                    <!-- ADD SALES EXECUTIVE -->
                     <div class="tab-pane fade" id="tab-add-sales">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Register New Sales Executive</h5>
@@ -325,18 +343,18 @@
                                         <td><b>${m['Merchant ID'] || ''}</b></td>
                                         <td>${m['Shop Name'] || ''}</td>
                                         <td><span class="badge bg-secondary">${m['Category'] || ''}</span></td>
-                                        <td>${m['Owner Name'] || ''}</td>
-                                        <td>${m['Mobile Number'] || ''}</td>
+                                        <td>${m['Shop Owner'] || ''}</td>
+                                        <td>${m['Mobile No.'] || ''}</td>
                                         <td>${m['City'] || ''}, ${m['District'] || ''}</td>
-                                        <td>${m['Shop Act / Udyam No'] || '-'} / ${m['FSSAI No'] || '-'}</td>
-                                        <td>${m['Google Map Link'] ? `<a href="${m['Google Map Link']}" target="_blank" class="btn btn-sm btn-outline-primary">Map</a>` : '-'}</td>
+                                        <td>${m['Shop Act/Udyam Aadhar No.'] || '-'} / ${m['FSSAI License No.'] || '-'}</td>
+                                        <td>${m['Google Map Locarion'] ? `<a href="${m['Google Map Locarion']}" target="_blank" class="btn btn-sm btn-outline-primary">Map</a>` : '-'}</td>
                                     </tr>`).join('') || '<tr><td colspan="8" class="text-center">No merchants added yet.</td></tr>'}
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- ADD MERCHANT (Auto ID) -->
+                    <!-- ADD MERCHANT -->
                     <div class="tab-pane fade" id="tab-add-merch">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Onboard New Merchant</h5>
@@ -345,23 +363,23 @@
                                     <label class="form-label">Merchant ID (Auto) *</label>
                                     <input type="text" id="m_id" class="form-control bg-light fw-bold" value="MER-${Math.floor(10000 + Math.random() * 90000)}" readonly>
                                 </div>
-                                <div class="col-md-4"><label class="form-label">Shop Name *</label><input type="text" id="m_shop" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">A. Shop Name *</label><input type="text" id="m_shop" class="form-control" placeholder="Shop Name"></div>
                                 <div class="col-md-4"><label class="form-label">Category *</label>
                                     <select id="m_cat" class="form-select">${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
                                 </div>
-                                <div class="col-md-4"><label class="form-label">Owner Name *</label><input type="text" id="m_owner" class="form-control"></div>
-                                <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="text" id="m_mob" class="form-control"></div>
-                                <div class="col-md-4"><label class="form-label">WhatsApp Number</label><input type="text" id="m_wa" class="form-control"></div>
-                                <div class="col-md-4"><label class="form-label">Email ID</label><input type="email" id="m_email" class="form-control"></div>
-                                <div class="col-md-12"><label class="form-label">Full Address</label><input type="text" id="m_addr" class="form-control"></div>
-                                <div class="col-md-3"><label class="form-label">City *</label><input type="text" id="m_city" class="form-control"></div>
-                                <div class="col-md-3"><label class="form-label">District *</label><input type="text" id="m_dist" class="form-control"></div>
-                                <div class="col-md-3"><label class="form-label">State *</label><input type="text" id="m_state" class="form-control"></div>
-                                <div class="col-md-3"><label class="form-label">Pin Code *</label><input type="text" id="m_pin" class="form-control"></div>
-                                <div class="col-md-4"><label class="form-label">Google Map Location Link</label><input type="url" id="m_map" class="form-control"></div>
-                                <div class="col-md-4"><label class="form-label">Shop Photo URL</label><input type="url" id="m_photo" class="form-control"></div>
-                                <div class="col-md-2"><label class="form-label">Shop Act / Udyam</label><input type="text" id="m_act" class="form-control"></div>
-                                <div class="col-md-2"><label class="form-label">FSSAI License No</label><input type="text" id="m_fssai" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">B. Shop Owner *</label><input type="text" id="m_owner" class="form-control" placeholder="Owner Name"></div>
+                                <div class="col-md-4"><label class="form-label">C. Mobile No. *</label><input type="text" id="m_mob" class="form-control" placeholder="Mobile Number"></div>
+                                <div class="col-md-4"><label class="form-label">D. WhatsApp No. *</label><input type="text" id="m_wa" class="form-control" placeholder="WhatsApp Number"></div>
+                                <div class="col-md-4"><label class="form-label">E. Email ID *</label><input type="email" id="m_email" class="form-control" placeholder="Email ID"></div>
+                                <div class="col-md-8"><label class="form-label">F. Shop Full Address *</label><input type="text" id="m_addr" class="form-control" placeholder="Full Address"></div>
+                                <div class="col-md-3"><label class="form-label">City *</label><input type="text" id="m_city" class="form-control" placeholder="City"></div>
+                                <div class="col-md-3"><label class="form-label">District *</label><input type="text" id="m_dist" class="form-control" placeholder="District"></div>
+                                <div class="col-md-3"><label class="form-label">State *</label><input type="text" id="m_state" class="form-control" placeholder="State"></div>
+                                <div class="col-md-3"><label class="form-label">G. Pincode *</label><input type="text" id="m_pin" class="form-control" placeholder="Pincode"></div>
+                                <div class="col-md-6"><label class="form-label">H. Google Map Location *</label><input type="url" id="m_map" class="form-control" placeholder="Paste Google Map Link"></div>
+                                <div class="col-md-6"><label class="form-label">I. Shop Photo *</label><input type="url" id="m_photo" class="form-control" placeholder="Photo URL"></div>
+                                <div class="col-md-6"><label class="form-label">J. Shop Act/Udyam Aadhar No. *</label><input type="text" id="m_act" class="form-control" placeholder="Shop Act / Udyam No"></div>
+                                <div class="col-md-6"><label class="form-label">K. FSSAI License No. *</label><input type="text" id="m_fssai" class="form-control" placeholder="FSSAI License No"></div>
                             </div>
                             <button class="btn btn-teal mt-3 px-4 fw-bold" onclick="saveMerchant()">Save Merchant</button>
                         </div>
@@ -395,27 +413,24 @@
         async function adminSaveSubscriber() {
             const data = {
                 subId: document.getElementById('adm_sub_id').value.trim(),
-                cardNumber: document.getElementById('adm_s_card').value,
-                startDate: document.getElementById('adm_s_start').value,
-                endDate: document.getElementById('adm_s_end').value,
-                name: document.getElementById('adm_s_name').value,
+                name: document.getElementById('adm_s_name').value.trim(),
                 gender: document.getElementById('adm_s_gender').value,
                 age: document.getElementById('adm_s_age').value,
                 dob: document.getElementById('adm_s_dob').value,
-                mobile: document.getElementById('adm_s_mob').value,
-                aadhaar: document.getElementById('adm_s_aadhaar').value,
+                mobile: document.getElementById('adm_s_mob').value.trim(),
+                aadhaar: document.getElementById('adm_s_aadhaar').value.trim(),
+                address: document.getElementById('adm_s_addr').value.trim(),
+                village: document.getElementById('adm_s_vill').value.trim(),
+                taluka: document.getElementById('adm_s_tal').value.trim(),
+                district: document.getElementById('adm_s_dist').value.trim(),
+                state: document.getElementById('adm_s_state').value.trim(),
+                pincode: document.getElementById('adm_s_pin').value.trim(),
                 family: document.getElementById('adm_s_fam').value,
                 ayushman: document.getElementById('adm_s_ayush').value,
-                address: document.getElementById('adm_s_addr').value,
-                village: document.getElementById('adm_s_vill').value,
-                taluka: document.getElementById('adm_s_tal').value,
-                district: document.getElementById('adm_s_dist').value,
-                state: document.getElementById('adm_s_state').value,
-                pincode: document.getElementById('adm_s_pin').value,
-                consent: 'Yes',
+                consent: document.getElementById('adm_s_consent').checked ? 'Yes' : 'No',
                 salesId: 'ADMIN'
             };
-            if (!data.name || !data.mobile) { alert("Name aur Mobile zaroori hai!"); return; }
+            if (!data.name || !data.mobile || !data.pincode) { alert("Full Name, Mobile aur Pin Code bharna zaroori hai!"); return; }
             if (await saveToCloud('subscriber', data)) {
                 alert("Subscriber registered successfully with ID: " + data.subId);
                 renderAdminDashboard();
@@ -435,7 +450,7 @@
                 return;
             }
             if (await saveToCloud('sales', data)) {
-                alert("Sales Executive created successfully with ID: " + data.salesId);
+                alert("Sales Executive created successfully!");
                 renderAdminDashboard();
             }
         }
@@ -443,23 +458,23 @@
         async function saveMerchant() {
             const data = {
                 merchId: document.getElementById('m_id').value.trim(),
-                shopName: document.getElementById('m_shop').value,
+                shopName: document.getElementById('m_shop').value.trim(),
                 category: document.getElementById('m_cat').value,
-                owner: document.getElementById('m_owner').value,
-                mobile: document.getElementById('m_mob').value,
-                whatsapp: document.getElementById('m_wa').value,
-                email: document.getElementById('m_email').value,
-                address: document.getElementById('m_addr').value,
-                city: document.getElementById('m_city').value,
-                district: document.getElementById('m_dist').value,
-                state: document.getElementById('m_state').value,
-                pincode: document.getElementById('m_pin').value,
-                mapLink: document.getElementById('m_map').value,
-                shopPhoto: document.getElementById('m_photo').value,
-                shopAct: document.getElementById('m_act').value,
-                fssai: document.getElementById('m_fssai').value
+                owner: document.getElementById('m_owner').value.trim(),
+                mobile: document.getElementById('m_mob').value.trim(),
+                whatsapp: document.getElementById('m_wa').value.trim(),
+                email: document.getElementById('m_email').value.trim(),
+                address: document.getElementById('m_addr').value.trim(),
+                city: document.getElementById('m_city').value.trim(),
+                district: document.getElementById('m_dist').value.trim(),
+                state: document.getElementById('m_state').value.trim(),
+                pincode: document.getElementById('m_pin').value.trim(),
+                mapLink: document.getElementById('m_map').value.trim(),
+                shopPhoto: document.getElementById('m_photo').value.trim(),
+                shopAct: document.getElementById('m_act').value.trim(),
+                fssai: document.getElementById('m_fssai').value.trim()
             };
-            if (!data.shopName || !data.mobile) { alert("Shop Name aur Mobile zaroori hai!"); return; }
+            if (!data.shopName || !data.mobile || !data.pincode) { alert("Shop Name, Mobile aur Pincode zaroori hai!"); return; }
             if (await saveToCloud('merchant', data)) {
                 alert("Merchant saved successfully with ID: " + data.merchId);
                 renderAdminDashboard();
@@ -468,10 +483,6 @@
 
         function renderSalesDashboard() {
             const user = getCurrentUser();
-            const today = new Date().toISOString().split('T')[0];
-            const nextYear = new Date();
-            nextYear.setFullYear(nextYear.getFullYear() + 1);
-            const endDefault = nextYear.toISOString().split('T')[0];
             const autoSubId = 'MWH-' + Math.floor(100000 + Math.random() * 900000);
 
             document.getElementById('nav-auth-section').innerHTML = `
@@ -486,35 +497,48 @@
                             <label class="form-label">Subscriber ID (Auto) *</label>
                             <input type="text" id="s_sub_id" class="form-control bg-light fw-bold" value="${autoSubId}" readonly>
                         </div>
-                        <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
-                        <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="s_start" class="form-control" value="${today}"></div>
-                        <div class="col-md-4"><label class="form-label">Card End Date *</label><input type="date" id="s_end" class="form-control" value="${endDefault}"></div>
-                        
-                        <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="s_name" class="form-control"></div>
-                        <div class="col-md-2"><label class="form-label">Gender</label><select id="s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
-                        <div class="col-md-2"><label class="form-label">Age</label><input type="number" id="s_age" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="s_name" class="form-control" placeholder="Full Name"></div>
+                        <div class="col-md-2"><label class="form-label">Gender *</label><select id="s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                        <div class="col-md-2"><label class="form-label">Age *</label><input type="number" id="s_age" class="form-control" placeholder="Age"></div>
                         <div class="col-md-4"><label class="form-label">Date of Birth</label><input type="date" id="s_dob" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Mobile No. *</label><input type="tel" id="s_mob" class="form-control" placeholder="10-digit mobile"></div>
+                        <div class="col-md-4"><label class="form-label">Aadhar No. (Last 4 Digit Only) *</label><input type="text" id="s_aadhaar" maxlength="4" class="form-control" placeholder="XXXX"></div>
 
-                        <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="s_mob" class="form-control"></div>
-                        <div class="col-md-4"><label class="form-label">Aadhaar Last 4 Digits *</label><input type="text" id="s_aadhaar" maxlength="4" class="form-control" placeholder="XXXX"></div>
-                        <div class="col-md-2"><label class="form-label">Family Members</label><input type="number" id="s_fam" class="form-control" value="1"></div>
-                        <div class="col-md-2"><label class="form-label">Ayushman Card?</label><select id="s_ayush" class="form-select"><option>No</option><option>Yes</option></select></div>
+                        <div class="col-md-12"><label class="form-label">Full Address *</label><input type="text" id="s_addr" class="form-control" placeholder="Full Address"></div>
+                        <div class="col-md-3"><label class="form-label">Village *</label><input type="text" id="s_vill" class="form-control" placeholder="Village"></div>
+                        <div class="col-md-3"><label class="form-label">Taluka *</label><input type="text" id="s_tal" class="form-control" placeholder="Taluka"></div>
+                        <div class="col-md-2"><label class="form-label">District *</label><input type="text" id="s_dist" class="form-control" placeholder="District"></div>
+                        <div class="col-md-2"><label class="form-label">State *</label><input type="text" id="s_state" class="form-control" placeholder="State"></div>
+                        <div class="col-md-2"><label class="form-label">Pin Code *</label><input type="text" id="s_pin" class="form-control" placeholder="Pin Code"></div>
 
-                        <div class="col-md-12"><label class="form-label">Full Address</label><input type="text" id="s_addr" class="form-control"></div>
-                        <div class="col-md-3"><label class="form-label">Village / City</label><input type="text" id="s_vill" class="form-control"></div>
-                        <div class="col-md-3"><label class="form-label">Taluka</label><input type="text" id="s_tal" class="form-control"></div>
-                        <div class="col-md-2"><label class="form-label">District *</label><input type="text" id="s_dist" class="form-control"></div>
-                        <div class="col-md-2"><label class="form-label">State *</label><input type="text" id="s_state" class="form-control"></div>
-                        <div class="col-md-2"><label class="form-label">Pin Code *</label><input type="text" id="s_pin" class="form-control"></div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Number Of Family Members *</label>
+                            <select id="s_fam" class="form-select">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4 or More">4 or More the 4</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Aayushyaman Bharat Card Beneficiary *</label>
+                            <select id="s_ayush" class="form-select">
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                                <option value="Dont Know">Dont Know</option>
+                            </select>
+                        </div>
 
-                        <div class="col-12">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="s_consent" checked>
-                                <label class="form-check-label">Subscriber gives consent to register for My Wealthy Health Privilege Card.</label>
+                        <div class="col-12 mt-3">
+                            <div class="form-check p-3 bg-light rounded border">
+                                <input class="form-check-input mt-1" type="checkbox" id="s_consent" checked>
+                                <label class="form-check-label small fw-semibold text-dark" for="s_consent">
+                                    Subscriber Consent - I voluntarily agree to become a member of My Wealthy Health and consent to the collection and use of my personal information for membership purposes. I agree to the use of my Unique Card ID and QR Code for identification and authorize sharing my name and membership validity status with authorized merchants. I accept the applicable terms and conditions.
+                                </label>
                             </div>
                         </div>
                     </div>
-                    <button class="btn btn-teal mt-3 px-4 py-2 fw-bold" onclick="saveSubscriber()">Submit & Activate Card</button>
+                    <button class="btn btn-teal mt-3 px-4 py-2 fw-bold" onclick="saveSubscriber()">Submit & Register Subscriber</button>
                 </div>
             `;
         }
@@ -523,27 +547,24 @@
             const user = getCurrentUser();
             const data = {
                 subId: document.getElementById('s_sub_id') ? document.getElementById('s_sub_id').value.trim() : document.getElementById('adm_sub_id').value.trim(),
-                cardNumber: document.getElementById('s_card') ? document.getElementById('s_card').value : document.getElementById('adm_s_card').value,
-                startDate: document.getElementById('s_start') ? document.getElementById('s_start').value : document.getElementById('adm_s_start').value,
-                endDate: document.getElementById('s_end') ? document.getElementById('s_end').value : document.getElementById('adm_s_end').value,
-                name: document.getElementById('s_name') ? document.getElementById('s_name').value : document.getElementById('adm_s_name').value,
+                name: document.getElementById('s_name') ? document.getElementById('s_name').value.trim() : document.getElementById('adm_s_name').value.trim(),
                 gender: document.getElementById('s_gender') ? document.getElementById('s_gender').value : document.getElementById('adm_s_gender').value,
                 age: document.getElementById('s_age') ? document.getElementById('s_age').value : document.getElementById('adm_s_age').value,
                 dob: document.getElementById('s_dob') ? document.getElementById('s_dob').value : document.getElementById('adm_s_dob').value,
-                mobile: document.getElementById('s_mob') ? document.getElementById('s_mob').value : document.getElementById('adm_s_mob').value,
-                aadhaar: document.getElementById('s_aadhaar') ? document.getElementById('s_aadhaar').value : document.getElementById('adm_s_aadhaar').value,
+                mobile: document.getElementById('s_mob') ? document.getElementById('s_mob').value.trim() : document.getElementById('adm_s_mob').value.trim(),
+                aadhaar: document.getElementById('s_aadhaar') ? document.getElementById('s_aadhaar').value.trim() : document.getElementById('adm_s_aadhaar').value.trim(),
+                address: document.getElementById('s_addr') ? document.getElementById('s_addr').value.trim() : document.getElementById('adm_s_addr').value.trim(),
+                village: document.getElementById('s_vill') ? document.getElementById('s_vill').value.trim() : document.getElementById('adm_s_vill').value.trim(),
+                taluka: document.getElementById('s_tal') ? document.getElementById('s_tal').value.trim() : document.getElementById('adm_s_tal').value.trim(),
+                district: document.getElementById('s_dist') ? document.getElementById('s_dist').value.trim() : document.getElementById('adm_s_dist').value.trim(),
+                state: document.getElementById('s_state') ? document.getElementById('s_state').value.trim() : document.getElementById('adm_s_state').value.trim(),
+                pincode: document.getElementById('s_pin') ? document.getElementById('s_pin').value.trim() : document.getElementById('adm_s_pin').value.trim(),
                 family: document.getElementById('s_fam') ? document.getElementById('s_fam').value : document.getElementById('adm_s_fam').value,
                 ayushman: document.getElementById('s_ayush') ? document.getElementById('s_ayush').value : document.getElementById('adm_s_ayush').value,
-                address: document.getElementById('s_addr') ? document.getElementById('s_addr').value : document.getElementById('adm_s_addr').value,
-                village: document.getElementById('s_vill') ? document.getElementById('s_vill').value : document.getElementById('adm_s_vill').value,
-                taluka: document.getElementById('s_tal') ? document.getElementById('s_tal').value : document.getElementById('adm_s_tal').value,
-                district: document.getElementById('s_dist') ? document.getElementById('s_dist').value : document.getElementById('adm_s_dist').value,
-                state: document.getElementById('s_state') ? document.getElementById('s_state').value : document.getElementById('adm_s_state').value,
-                pincode: document.getElementById('s_pin') ? document.getElementById('s_pin').value : document.getElementById('adm_s_pin').value,
                 consent: document.getElementById('s_consent') ? (document.getElementById('s_consent').checked ? 'Yes' : 'No') : 'Yes',
                 salesId: user ? user.id : 'ADMIN'
             };
-            if (!data.name || !data.mobile) { alert("Name aur Mobile zaroori hai!"); return; }
+            if (!data.name || !data.mobile || !data.pincode) { alert("Full Name, Mobile aur Pin Code bharna zaroori hai!"); return; }
             if (await saveToCloud('subscriber', data)) {
                 alert("Subscriber registered successfully!");
                 if (user && user.role === 'sales') renderSalesDashboard();
@@ -564,7 +585,7 @@
                         <div class="card p-4">
                             <h4 class="mb-3 fw-bold" style="color:#006a60;">Card Verification & Billing</h4>
                             <div class="input-group mb-3">
-                                <input type="text" id="verify_input" class="form-control" placeholder="Enter Subscriber ID, Card No, or Mobile">
+                                <input type="text" id="verify_input" class="form-control" placeholder="Enter Subscriber ID or Mobile">
                                 <button class="btn btn-teal" onclick="verifyCard()">Verify Card</button>
                             </div>
                             <div id="verify_result"></div>
@@ -580,14 +601,13 @@
             const db = await fetchCloudData();
             const sub = db.subscribers.find(s => 
                 String(s['Subscriber ID']).toLowerCase() === query ||
-                String(s['Card Number']).toLowerCase() === query ||
                 String(s['Mobile Number']).toLowerCase() === query
             );
 
             const resDiv = document.getElementById('verify_result');
             if (!sub) {
                 verifiedSub = null;
-                resDiv.innerHTML = `<div class="alert alert-danger">Card / Subscriber nahi mila!</div>`;
+                resDiv.innerHTML = `<div class="alert alert-danger">Subscriber nahi mila!</div>`;
                 return;
             }
 
@@ -650,7 +670,7 @@
                         <div class="col-md-3"><input type="text" id="f_city" class="form-control" placeholder="Filter by City" onkeyup="filterMerchants()"></div>
                         <div class="col-md-3">
                             <select id="f_cat" class="form-select" onchange="filterMerchants()">
-                                <option value="">All 50 Categories</option>
+                                <option value="">All Categories</option>
                                 ${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
                             </select>
                         </div>
@@ -679,9 +699,9 @@
                     <div class="card p-3 h-100">
                         <span class="badge bg-success mb-2 align-self-start">${m['Category']}</span>
                         <h5>${m['Shop Name']}</h5>
-                        <p class="text-muted small mb-1"><b>Owner:</b> ${m['Owner Name']} | <b>Mobile:</b> ${m['Mobile Number']}</p>
-                        <p class="text-muted small mb-2">${m['Full Address']}, ${m['City']}, ${m['District']}, ${m['State']} - ${m['Pin Code']}</p>
-                        ${m['Google Map Link'] ? `<a href="${m['Google Map Link']}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto"><i class="fas fa-map-marker-alt me-1"></i>Open Google Map Directions</a>` : ''}
+                        <p class="text-muted small mb-1"><b>Owner:</b> ${m['Shop Owner']} | <b>Mobile:</b> ${m['Mobile No.']}</p>
+                        <p class="text-muted small mb-2">${m['Shop Full Address']}, ${m['City']}, ${m['District']}, ${m['State']} - ${m['Pincode']}</p>
+                        ${m['Google Map Locarion'] ? `<a href="${m['Google Map Locarion']}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto"><i class="fas fa-map-marker-alt me-1"></i>Open Google Map Directions</a>` : ''}
                     </div>
                 </div>
             `).join('') || '<div class="col-12 text-center text-muted">No merchants found.</div>';
