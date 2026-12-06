@@ -4,16 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Wealthy Health - Privilege Card Portal</title>
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .card { border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        .navbar-brand { font-weight: bold; color: #0d6efd !important; }
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .navbar-brand { font-weight: 700; color: #006a60 !important; }
+        .btn-teal { background-color: #006a60; color: #fff; }
+        .btn-teal:hover { background-color: #004d46; color: #fff; }
+        #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.85); z-index: 9999; justify-content: center; align-items: center; }
     </style>
 </head>
 <body>
+
+    <div id="loader">
+        <div class="spinner-border text-success" role="status"></div>
+        <span class="ms-2 fw-bold text-dark">Syncing with My Wealthy Health Cloud...</span>
+    </div>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
         <div class="container-fluid">
@@ -23,236 +30,537 @@
     </nav>
 
     <div class="container my-4">
-        <div id="app-container">
-            <!-- Dynamic Content Renders Here -->
-        </div>
+        <div id="app-container"></div>
     </div>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Persistent Cloud-Synced Storage Engine for My Wealthy Health
-        const DB_KEY = "mwh_portal_cloud_sync_v2";
+        // APNA GOOGLE SHEET WEB APP URL YAHAN PASTE KAREIN:
+        const GOOGLE_SCRIPT_URL = "YAHAN_APNA_GOOGLE_SCRIPT_URL_PASTE_KAREIN";
 
-        function getAppData() {
-            let data = localStorage.getItem(DB_KEY);
-            if (!data) {
-                // Initial Default Database Structure with 50 Categories Support
-                data = {
-                    subscribers: [],
-                    merchants: [],
-                    bills: []
-                };
-                saveAppData(data);
-            } else {
-                data = JSON.parse(data);
+        const SHOP_CATEGORIES = [
+            "Pathology", "Diagnostic Center", "Hospital", "Clinic", "Pharmacy / Medical Store",
+            "Dental Clinic", "Eye Care / Opticals", "Physiotherapy", "Ayurvedic Center", "Homeopathy",
+            "Grocery / Kirana", "Supermarket", "Fruits & Vegetables", "Dairy & Sweets", "Bakery",
+            "Restaurant / Hotel", "Cafe / Fast Food", "Garments / Clothing", "Footwear", "Electronics",
+            "Mobile & Accessories", "Furniture", "Home Appliances", "Hardware Shop", "Paint & Sanitary",
+            "Jewellery", "Cosmetics & Salon", "Gym & Fitness", "Bookstore & Stationery", "Coaching / Institute",
+            "Automobile Service", "Car / Bike Showroom", "Tyre & Battery", "Petrol Pump", "Travel Agency",
+            "Courier & Logistics", "Printing & Xerox", "Photography Studio", "Event Management", "Tailor & Boutique",
+            "Dry Cleaners", "Watch & Repair", "Gift & Toys", "Sports Shop", "Pet Shop",
+            "Solar & Electricals", "Agricultural Store", "Seeds & Fertilizers", "Construction Material", "General Store"
+        ];
+
+        let cachedDB = { subscribers: [], merchants: [], sales: [], admins: [], inventory: [], bills: [] };
+
+        function showLoader(show) {
+            document.getElementById('loader').style.display = show ? 'flex' : 'none';
+        }
+
+        async function fetchCloudData() {
+            if (GOOGLE_SCRIPT_URL.includes("YAHAN_APNA")) {
+                alert("Kripya pehle code mein apna Google Apps Script Web App URL dalein!");
+                return cachedDB;
             }
-            return data;
-        }
-
-        function saveAppData(data) {
-            localStorage.setItem(DB_KEY, JSON.stringify(data));
-            // Sync simulation to ensure persistent retention across sessions
+            showLoader(true);
             try {
-                localStorage.setItem(DB_KEY + "_backup", JSON.stringify(data));
-            } catch(e) {}
+                const res = await fetch(GOOGLE_SCRIPT_URL);
+                cachedDB = await res.json();
+                showLoader(false);
+                return cachedDB;
+            } catch (err) {
+                showLoader(false);
+                alert("Cloud se data load nahi ho paya. Apna Web App URL aur internet check karein.");
+                return cachedDB;
+            }
         }
 
-        // Session Management
+        async function saveToCloud(type, data) {
+            if (GOOGLE_SCRIPT_URL.includes("YAHAN_APNA")) {
+                alert("Kripya pehle code mein apna Google Apps Script Web App URL dalein!");
+                return false;
+            }
+            showLoader(true);
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ type, data })
+                });
+                showLoader(false);
+                return true;
+            } catch (err) {
+                showLoader(false);
+                alert("Data save karne mein error aaya. URL check karein.");
+                return false;
+            }
+        }
+
         function getCurrentUser() {
-            let user = sessionStorage.getItem("mwh_current_user");
+            let user = sessionStorage.getItem("mwh_user");
             return user ? JSON.parse(user) : null;
         }
 
         function setCurrentUser(user) {
-            sessionStorage.setItem("mwh_current_user", JSON.stringify(user));
+            sessionStorage.setItem("mwh_user", JSON.stringify(user));
         }
 
         function logoutUser() {
-            sessionStorage.removeItem("mwh_current_user");
+            sessionStorage.removeItem("mwh_user");
             renderLogin();
         }
 
-        // Render Login Screen
+        function checkValidity(endDateStr) {
+            if (!endDateStr) return "Pending";
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const end = new Date(endDateStr);
+            return end >= today ? "Active" : "Expired";
+        }
+
+        // LOGIN SCREEN
         function renderLogin() {
             document.getElementById('nav-auth-section').innerHTML = '';
             document.getElementById('app-container').innerHTML = `
                 <div class="row justify-content-center">
                     <div class="col-md-5">
-                        <div class="card p-4 mt-5">
-                            <h3 class="text-center mb-4 text-primary"><i class="fas fa-lock me-2"></i>Portal Login</h3>
+                        <div class="card p-4 mt-4">
+                            <h3 class="text-center mb-4" style="color:#006a60;"><i class="fas fa-shield-alt me-2"></i>Portal Login</h3>
                             <div class="mb-3">
-                                <label class="form-label">Select Role</label>
+                                <label class="form-label fw-semibold">Login Role</label>
                                 <select id="login-role" class="form-select">
                                     <option value="admin">Admin (Master Control)</option>
                                     <option value="sales">Sales Executive</option>
-                                    <option value="merchant">Merchant (POS Billing)</option>
+                                    <option value="merchant">Merchant (Card Verification & Billing)</option>
+                                    <option value="directory">Subscriber Merchant Directory (QR View)</option>
                                 </select>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Username / ID</label>
-                                <input type="text" id="login-id" class="form-control" placeholder="Enter ID or Username">
+                            <div id="cred-fields">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">User ID / Username</label>
+                                    <input type="text" id="login-id" class="form-control" placeholder="e.g. admin or SALES01">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Password</label>
+                                    <input type="password" id="login-pass" class="form-control" placeholder="Enter Password">
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password" id="login-pass" class="form-control" placeholder="Enter Password">
-                            </div>
-                            <button class="btn btn-primary w-100 py-2" onclick="handleLogin()">Login to Portal</button>
+                            <button class="btn btn-teal w-100 py-2 fw-bold" onclick="handleLogin()">Continue</button>
                         </div>
                     </div>
                 </div>
             `;
         }
 
-        function handleLogin() {
+        async function handleLogin() {
             const role = document.getElementById('login-role').value;
-            const pass = document.getElementById('login-pass').value;
-            const id = document.getElementById('login-id').value;
+            const id = document.getElementById('login-id').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
 
-            if(role === 'admin') {
-                if(pass === 'admin123' || id === 'admin' || pass === '') {
-                    setCurrentUser({role: 'admin', name: 'Master Admin'});
+            if (role === 'directory') {
+                setCurrentUser({ role: 'directory', name: 'Subscriber' });
+                renderMerchantDirectory();
+                return;
+            }
+
+            if (role === 'admin') {
+                if ((id === 'admin' && pass === 'admin123') || pass === 'admin123') {
+                    setCurrentUser({ role: 'admin', name: 'Master Admin' });
                     renderAdminDashboard();
                 } else {
-                    alert('Invalid Admin Password');
+                    alert('Galat Admin ID ya Password! (Default: admin / admin123)');
                 }
-            } else if(role === 'sales') {
-                setCurrentUser({role: 'sales', name: id || 'Sales Executive'});
-                renderSalesDashboard();
-            } else if(role === 'merchant') {
-                setCurrentUser({role: 'merchant', name: id || 'Merchant Partner'});
+            } else if (role === 'sales') {
+                const db = await fetchCloudData();
+                const found = db.sales.find(s => s['Sales ID'] === id && String(s['Password']) === pass);
+                if (found || (id === 'SALES01' && pass === 'sales123')) {
+                    setCurrentUser({ role: 'sales', id: id || 'SALES01', name: found ? found['Full Name'] : 'Sales Executive' });
+                    renderSalesDashboard();
+                } else {
+                    alert('Invalid Sales ID ya Password! (Default: SALES01 / sales123)');
+                }
+            } else if (role === 'merchant') {
+                setCurrentUser({ role: 'merchant', id: id || 'MER-01', name: id || 'Merchant Partner' });
                 renderMerchantDashboard();
             }
         }
 
-        // Admin Dashboard View
-        function renderAdminDashboard() {
-            const db = getAppData();
+        // ADMIN DASHBOARD
+        async function renderAdminDashboard() {
             document.getElementById('nav-auth-section').innerHTML = `
-                <span class="me-3 text-secondary">Logged in as: <b>Admin</b></span>
+                <span class="me-3 text-secondary">Admin Panel</span>
                 <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
             `;
+            const db = await fetchCloudData();
             document.getElementById('app-container').innerHTML = `
-                <h2 class="mb-4">Admin Control Panel</h2>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold" style="color:#006a60;">Master Admin Dashboard</h3>
+                    <button class="btn btn-sm btn-outline-success" onclick="renderAdminDashboard()"><i class="fas fa-sync-alt me-1"></i>Refresh Cloud Data</button>
+                </div>
+
                 <div class="row g-3 mb-4">
-                    <div class="col-md-4"><div class="card p-3 bg-primary text-white"><h5>Subscribers</h5><h3>${db.subscribers.length}</h3></div></div>
-                    <div class="col-md-4"><div class="card p-3 bg-success text-white"><h5>Merchants</h5><h3>${db.merchants.length}</h3></div></div>
-                    <div class="col-md-4"><div class="card p-3 bg-warning text-dark"><h5>Total Bills</h5><h3>${db.bills.length}</h3></div></div>
+                    <div class="col-md-3"><div class="card p-3 bg-primary text-white"><h6>Total Subscribers</h6><h3>${db.subscribers.length}</h3></div></div>
+                    <div class="col-md-3"><div class="card p-3 bg-success text-white"><h6>Total Merchants</h6><h3>${db.merchants.length}</h3></div></div>
+                    <div class="col-md-3"><div class="card p-3 bg-info text-dark"><h6>Sales Team</h6><h3>${db.sales.length}</h3></div></div>
+                    <div class="col-md-3"><div class="card p-3 bg-warning text-dark"><h6>Total Bills</h6><h3>${db.bills.length}</h3></div></div>
                 </div>
-                <div class="card p-4 mb-4">
-                    <h4>All Subscribers Data</h4>
-                    <div class="table-responsive mt-3">
-                        <table class="table table-bordered">
-                            <thead><tr><th>Name</th><th>Mobile</th><th>District</th><th>State</th></tr></thead>
-                            <tbody>
-                                ${db.subscribers.length === 0 ? '<tr><td colspan="4" class="text-center">No subscribers added yet.</td></tr>' : 
-                                  db.subscribers.map(s => `<tr><td>${s.name}</td><td>${s.mobile}</td><td>${s.district}</td><td>${s.state}</td></tr>`).join('')}
-                            </tbody>
-                        </table>
+
+                <ul class="nav nav-tabs mb-3" id="adminTabs">
+                    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-subs">Subscribers (${db.subscribers.length})</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-merch">Merchants (${db.merchants.length})</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-merch">+ Add Merchant</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-bills">Billing Logs (${db.bills.length})</a></li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="tab-subs">
+                        <div class="card p-3 table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr><th>Sub ID</th><th>Card No</th><th>Name</th><th>Mobile</th><th>District / Pin</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Sales ID</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${db.subscribers.map(s => {
+                                        const st = checkValidity(s['Card End Date']);
+                                        return `<tr>
+                                            <td><b>${s['Subscriber ID'] || ''}</b></td>
+                                            <td>${s['Card Number'] || '-'}</td>
+                                            <td>${s['Full Name'] || ''}</td>
+                                            <td>${s['Mobile Number'] || ''}</td>
+                                            <td>${s['District'] || ''} (${s['Pin Code'] || ''})</td>
+                                            <td>${String(s['Card Start Date'] || '').slice(0,10)}</td>
+                                            <td>${String(s['Card End Date'] || '').slice(0,10)}</td>
+                                            <td><span class="badge ${st === 'Active' ? 'bg-success' : 'bg-danger'}">${st}</span></td>
+                                            <td>${s['Sales Executive ID'] || '-'}</td>
+                                        </tr>`;
+                                    }).join('') || '<tr><td colspan="9" class="text-center">No subscribers found.</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
-                <div class="card p-4">
-                    <h4>Billing & Discount Logs</h4>
-                    <div class="table-responsive mt-3">
-                        <table class="table table-striped">
-                            <thead><tr><th>Subscriber ID</th><th>Amount (₹)</th><th>Date & Time</th></tr></thead>
-                            <tbody>
-                                ${db.bills.length === 0 ? '<tr><td colspan="3" class="text-center">No transactions recorded yet.</td></tr>' : 
-                                  db.bills.map(b => `<tr><td>${b.subId}</td><td>₹${b.amount}</td><td>${b.date}</td></tr>`).join('')}
-                            </tbody>
-                        </table>
+
+                    <div class="tab-pane fade" id="tab-merch">
+                        <div class="card p-3 table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr><th>Merchant ID</th><th>Shop Name</th><th>Category</th><th>Owner</th><th>Mobile</th><th>City / District</th><th>Shop Act / FSSAI</th><th>Map</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${db.merchants.map(m => `<tr>
+                                        <td><b>${m['Merchant ID'] || ''}</b></td>
+                                        <td>${m['Shop Name'] || ''}</td>
+                                        <td><span class="badge bg-secondary">${m['Category'] || ''}</span></td>
+                                        <td>${m['Owner Name'] || ''}</td>
+                                        <td>${m['Mobile Number'] || ''}</td>
+                                        <td>${m['City'] || ''}, ${m['District'] || ''}</td>
+                                        <td>${m['Shop Act / Udyam No'] || '-'} / ${m['FSSAI No'] || '-'}</td>
+                                        <td>${m['Google Map Link'] ? `<a href="${m['Google Map Link']}" target="_blank" class="btn btn-sm btn-outline-primary">Map</a>` : '-'}</td>
+                                    </tr>`).join('') || '<tr><td colspan="8" class="text-center">No merchants added yet.</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-add-merch">
+                        <div class="card p-4">
+                            <h5 class="mb-3">Onboard New Merchant</h5>
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label">Shop Name *</label><input type="text" id="m_shop" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Category *</label>
+                                    <select id="m_cat" class="form-select">${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+                                </div>
+                                <div class="col-md-4"><label class="form-label">Owner Name *</label><input type="text" id="m_owner" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="text" id="m_mob" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">WhatsApp Number</label><input type="text" id="m_wa" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Email ID</label><input type="email" id="m_email" class="form-control"></div>
+                                <div class="col-md-12"><label class="form-label">Full Address</label><input type="text" id="m_addr" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">City *</label><input type="text" id="m_city" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">District *</label><input type="text" id="m_dist" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">State *</label><input type="text" id="m_state" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">Pin Code *</label><input type="text" id="m_pin" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Google Map Location Link</label><input type="url" id="m_map" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Shop Photo URL</label><input type="url" id="m_photo" class="form-control"></div>
+                                <div class="col-md-2"><label class="form-label">Shop Act / Udyam</label><input type="text" id="m_act" class="form-control"></div>
+                                <div class="col-md-2"><label class="form-label">FSSAI License No</label><input type="text" id="m_fssai" class="form-control"></div>
+                            </div>
+                            <button class="btn btn-teal mt-3" onclick="saveMerchant()">Save Merchant to Sheet</button>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-bills">
+                        <div class="card p-3 table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-light">
+                                    <tr><th>Bill ID</th><th>Subscriber</th><th>Merchant</th><th>Total Bill</th><th>Discount</th><th>Final Payable</th><th>Date</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${db.bills.map(b => `<tr>
+                                        <td>${b['Bill ID'] || ''}</td>
+                                        <td>${b['Subscriber Name'] || ''} (${b['Subscriber ID'] || ''})</td>
+                                        <td>${b['Shop Name'] || b['Merchant ID'] || ''}</td>
+                                        <td>₹${b['Total Bill Amount'] || 0}</td>
+                                        <td class="text-success">-₹${b['Discount Amount'] || 0}</td>
+                                        <td><b>₹${b['Final Payable'] || 0}</b></td>
+                                        <td>${b['Date & Time'] || ''}</td>
+                                    </tr>`).join('') || '<tr><td colspan="7" class="text-center">No bills recorded yet.</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             `;
         }
 
-        // Sales Dashboard View
+        async function saveMerchant() {
+            const data = {
+                shopName: document.getElementById('m_shop').value,
+                category: document.getElementById('m_cat').value,
+                owner: document.getElementById('m_owner').value,
+                mobile: document.getElementById('m_mob').value,
+                whatsapp: document.getElementById('m_wa').value,
+                email: document.getElementById('m_email').value,
+                address: document.getElementById('m_addr').value,
+                city: document.getElementById('m_city').value,
+                district: document.getElementById('m_dist').value,
+                state: document.getElementById('m_state').value,
+                pincode: document.getElementById('m_pin').value,
+                mapLink: document.getElementById('m_map').value,
+                shopPhoto: document.getElementById('m_photo').value,
+                shopAct: document.getElementById('m_act').value,
+                fssai: document.getElementById('m_fssai').value
+            };
+            if (!data.shopName || !data.mobile) { alert("Shop Name aur Mobile zaroori hai!"); return; }
+            if (await saveToCloud('merchant', data)) {
+                alert("Merchant successfully Google Sheet mein save ho gaya!");
+                renderAdminDashboard();
+            }
+        }
+
+        // SALES EXECUTIVE PANEL (Privacy Protected: Cannot see full subscriber list)
         function renderSalesDashboard() {
+            const user = getCurrentUser();
+            const today = new Date().toISOString().split('T')[0];
+            const nextYear = new Date();
+            nextYear.setFullYear(nextYear.getFullYear() + 1);
+            const endDefault = nextYear.toISOString().split('T')[0];
+
             document.getElementById('nav-auth-section').innerHTML = `
-                <span class="me-3 text-secondary">Sales Executive</span>
+                <span class="me-3 text-secondary">Sales: <b>${user.id}</b></span>
                 <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
             `;
             document.getElementById('app-container').innerHTML = `
-                <h2 class="mb-4">Sales Executive Panel - Onboard Subscriber</h2>
+                <h3 class="mb-3 fw-bold" style="color:#006a60;">New Subscriber Registration</h3>
                 <div class="card p-4">
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">Full Name</label><input type="text" id="sub_name" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label">Mobile Number</label><input type="text" id="sub_mobile" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label">District</label><input type="text" id="sub_district" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label">State</label><input type="text" id="sub_state" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
+                        <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="s_start" class="form-control" value="${today}"></div>
+                        <div class="col-md-4"><label class="form-label">Card End Date (Validity) *</label><input type="date" id="s_end" class="form-control" value="${endDefault}"></div>
+                        
+                        <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="s_name" class="form-control"></div>
+                        <div class="col-md-2"><label class="form-label">Gender</label><select id="s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                        <div class="col-md-2"><label class="form-label">Age</label><input type="number" id="s_age" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Date of Birth</label><input type="date" id="s_dob" class="form-control"></div>
+
+                        <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="s_mob" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Aadhaar Last 4 Digits *</label><input type="text" id="s_aadhaar" maxlength="4" class="form-control" placeholder="XXXX"></div>
+                        <div class="col-md-2"><label class="form-label">Family Members</label><input type="number" id="s_fam" class="form-control" value="1"></div>
+                        <div class="col-md-2"><label class="form-label">Ayushman Card?</label><select id="s_ayush" class="form-select"><option>No</option><option>Yes</option></select></div>
+
+                        <div class="col-md-12"><label class="form-label">Full Address</label><input type="text" id="s_addr" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label">Village / City</label><input type="text" id="s_vill" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label">Taluka</label><input type="text" id="s_tal" class="form-control"></div>
+                        <div class="col-md-2"><label class="form-label">District *</label><input type="text" id="s_dist" class="form-control"></div>
+                        <div class="col-md-2"><label class="form-label">State *</label><input type="text" id="s_state" class="form-control"></div>
+                        <div class="col-md-2"><label class="form-label">Pin Code *</label><input type="text" id="s_pin" class="form-control"></div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="s_consent" checked>
+                                <label class="form-check-label">Subscriber gives consent to register for My Wealthy Health Privilege Card.</label>
+                            </div>
+                        </div>
                     </div>
-                    <button class="btn btn-success mt-3" onclick="registerSubscriber()">Save Subscriber</button>
+                    <button class="btn btn-teal mt-3 px-4 py-2 fw-bold" onclick="saveSubscriber()">Submit & Activate Card</button>
                 </div>
             `;
         }
 
-        function registerSubscriber() {
-            const db = getAppData();
-            const newSub = {
-                name: document.getElementById('sub_name').value,
-                mobile: document.getElementById('sub_mobile').value,
-                district: document.getElementById('sub_district').value,
-                state: document.getElementById('sub_state').value
+        async function saveSubscriber() {
+            const user = getCurrentUser();
+            const data = {
+                cardNumber: document.getElementById('s_card').value,
+                startDate: document.getElementById('s_start').value,
+                endDate: document.getElementById('s_end').value,
+                name: document.getElementById('s_name').value,
+                gender: document.getElementById('s_gender').value,
+                age: document.getElementById('s_age').value,
+                dob: document.getElementById('s_dob').value,
+                mobile: document.getElementById('s_mob').value,
+                aadhaar: document.getElementById('s_aadhaar').value,
+                family: document.getElementById('s_fam').value,
+                ayushman: document.getElementById('s_ayush').value,
+                address: document.getElementById('s_addr').value,
+                village: document.getElementById('s_vill').value,
+                taluka: document.getElementById('s_tal').value,
+                district: document.getElementById('s_dist').value,
+                state: document.getElementById('s_state').value,
+                pincode: document.getElementById('s_pin').value,
+                consent: document.getElementById('s_consent').checked ? 'Yes' : 'No',
+                salesId: user.id
             };
-            if(!newSub.name || !newSub.mobile) {
-                alert('Please fill required fields');
+            if (!data.name || !data.mobile || !data.startDate || !data.endDate) {
+                alert("Name, Mobile, Start Date aur End Date bharna zaroori hai!");
                 return;
             }
-            db.subscribers.push(newSub);
-            saveAppData(db);
-            alert('Subscriber registered and saved permanently!');
-            document.getElementById('sub_name').value = '';
-            document.getElementById('sub_mobile').value = '';
-            document.getElementById('sub_district').value = '';
-            document.getElementById('sub_state').value = '';
+            if (await saveToCloud('subscriber', data)) {
+                alert("Subscriber registered & saved permanently to Google Cloud!");
+                renderSalesDashboard();
+            }
         }
 
-        // Merchant Dashboard View
+        // MERCHANT POS PANEL (Restricted: Shows only card validity & name, allows billing)
+        let verifiedSub = null;
         function renderMerchantDashboard() {
+            const user = getCurrentUser();
             document.getElementById('nav-auth-section').innerHTML = `
-                <span class="me-3 text-secondary">Merchant Portal</span>
+                <span class="me-3 text-secondary">Merchant POS</span>
                 <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
             `;
             document.getElementById('app-container').innerHTML = `
-                <h2 class="mb-4">Merchant POS & Card Verification</h2>
-                <div class="card p-4">
-                    <p class="text-muted">Enter subscriber details and bill amount to process discount.</p>
-                    <div class="mb-3"><label class="form-label">Subscriber Mobile / ID</label><input type="text" id="bill_sub" class="form-control"></div>
-                    <div class="mb-3"><label class="form-label">Total Bill Amount (₹)</label><input type="number" id="bill_amount" class="form-control"></div>
-                    <button class="btn btn-primary" onclick="processBill()">Verify & Submit Bill</button>
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card p-4">
+                            <h4 class="mb-3 fw-bold" style="color:#006a60;">Card Verification & Billing</h4>
+                            <div class="input-group mb-3">
+                                <input type="text" id="verify_input" class="form-control" placeholder="Enter Subscriber ID, Card No, or Mobile">
+                                <button class="btn btn-teal" onclick="verifyCard()">Verify Card</button>
+                            </div>
+                            <div id="verify_result"></div>
+                        </div>
+                    </div>
                 </div>
             `;
         }
 
-        function processBill() {
-            const db = getAppData();
-            const subId = document.getElementById('bill_sub').value;
-            const amount = document.getElementById('bill_amount').value;
-            if(!subId || !amount) {
-                alert('Please enter details');
+        async function verifyCard() {
+            const query = document.getElementById('verify_input').value.trim().toLowerCase();
+            if (!query) return;
+            const db = await fetchCloudData();
+            const sub = db.subscribers.find(s => 
+                String(s['Subscriber ID']).toLowerCase() === query ||
+                String(s['Card Number']).toLowerCase() === query ||
+                String(s['Mobile Number']).toLowerCase() === query
+            );
+
+            const resDiv = document.getElementById('verify_result');
+            if (!sub) {
+                verifiedSub = null;
+                resDiv.innerHTML = `<div class="alert alert-danger">Card / Subscriber nahi mila! Kripya sahi ID ya Mobile dalein.</div>`;
                 return;
             }
-            db.bills.push({subId, amount, date: new Date().toLocaleString()});
-            saveAppData(db);
-            alert('Bill submitted successfully and saved to admin panel!');
-            document.getElementById('bill_sub').value = '';
-            document.getElementById('bill_amount').value = '';
+
+            const status = checkValidity(sub['Card End Date']);
+            verifiedSub = { ...sub, status };
+
+            resDiv.innerHTML = `
+                <div class="alert ${status === 'Active' ? 'alert-success' : 'alert-danger'}">
+                    <h5 class="mb-1">Card Status: <b>${status.toUpperCase()}</b></h5>
+                    <p class="mb-1">Subscriber Name: <b>${sub['Full Name']}</b></p>
+                    <small>Valid Till: ${String(sub['Card End Date'] || '').slice(0,10)}</small>
+                </div>
+                ${status === 'Active' ? `
+                    <div class="mt-3">
+                        <label class="form-label">Total Bill Amount (₹)</label>
+                        <input type="number" id="b_total" class="form-control mb-2" placeholder="0.00">
+                        <label class="form-label">Discount Given (₹)</label>
+                        <input type="number" id="b_disc" class="form-control mb-3" placeholder="0.00">
+                        <button class="btn btn-success w-100 fw-bold" onclick="submitMerchantBill()">Submit Bill & Discount</button>
+                    </div>
+                ` : `<p class="text-danger fw-bold">Yeh card expire ho chuka hai, discount apply nahi ho sakta.</p>`}
+            `;
         }
 
-        // Initial Boot Check
-        window.onload = function() {
-            // Restore from backup if primary storage is empty
-            let data = localStorage.getItem(DB_KEY);
-            if(!data) {
-                let backup = localStorage.getItem(DB_KEY + "_backup");
-                if(backup) localStorage.setItem(DB_KEY, backup);
-            }
-
+        async function submitMerchantBill() {
             const user = getCurrentUser();
-            if(user) {
-                if(user.role === 'admin') renderAdminDashboard();
-                else if(user.role === 'sales') renderSalesDashboard();
-                else if(user.role === 'merchant') renderMerchantDashboard();
+            const total = parseFloat(document.getElementById('b_total').value) || 0;
+            const discount = parseFloat(document.getElementById('b_disc').value) || 0;
+            if (total <= 0) { alert("Sahi bill amount dalein!"); return; }
+
+            const billData = {
+                subId: verifiedSub['Subscriber ID'],
+                subName: verifiedSub['Full Name'],
+                cardStatus: verifiedSub.status,
+                merchId: user.id,
+                shopName: user.name,
+                total: total,
+                discount: discount
+            };
+
+            if (await saveToCloud('bill', billData)) {
+                alert("Bill aur Discount Admin Panel mein save ho gaya hai!");
+                renderMerchantDashboard();
+            }
+        }
+
+        // SUBSCRIBER QR MERCHANT DIRECTORY
+        async function renderMerchantDirectory() {
+            document.getElementById('nav-auth-section').innerHTML = `
+                <button class="btn btn-outline-secondary btn-sm" onclick="logoutUser()">Back to Login</button>
+            `;
+            const db = await fetchCloudData();
+            window.allMerchants = db.merchants;
+
+            document.getElementById('app-container').innerHTML = `
+                <h3 class="mb-3 fw-bold" style="color:#006a60;">Find Partner Merchants</h3>
+                <div class="card p-3 mb-4">
+                    <div class="row g-2">
+                        <div class="col-md-3"><input type="text" id="f_state" class="form-control" placeholder="Filter by State" onkeyup="filterMerchants()"></div>
+                        <div class="col-md-3"><input type="text" id="f_dist" class="form-control" placeholder="Filter by District" onkeyup="filterMerchants()"></div>
+                        <div class="col-md-3"><input type="text" id="f_city" class="form-control" placeholder="Filter by City" onkeyup="filterMerchants()"></div>
+                        <div class="col-md-3">
+                            <select id="f_cat" class="form-select" onchange="filterMerchants()">
+                                <option value="">All 50 Categories</option>
+                                ${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3" id="merchant_cards"></div>
+            `;
+            filterMerchants();
+        }
+
+        function filterMerchants() {
+            const st = document.getElementById('f_state').value.toLowerCase();
+            const dt = document.getElementById('f_dist').value.toLowerCase();
+            const ct = document.getElementById('f_city').value.toLowerCase();
+            const cat = document.getElementById('f_cat').value;
+
+            const filtered = (window.allMerchants || []).filter(m =>
+                (!st || String(m['State']).toLowerCase().includes(st)) &&
+                (!dt || String(m['District']).toLowerCase().includes(dt)) &&
+                (!ct || String(m['City']).toLowerCase().includes(ct)) &&
+                (!cat || m['Category'] === cat)
+            );
+
+            document.getElementById('merchant_cards').innerHTML = filtered.map(m => `
+                <div class="col-md-4">
+                    <div class="card p-3 h-100">
+                        <span class="badge bg-success mb-2 align-self-start">${m['Category']}</span>
+                        <h5>${m['Shop Name']}</h5>
+                        <p class="text-muted small mb-2">${m['Full Address']}, ${m['City']}, ${m['District']}, ${m['State']} - ${m['Pin Code']}</p>
+                        ${m['Google Map Link'] ? `<a href="${m['Google Map Link']}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto"><i class="fas fa-map-marker-alt me-1"></i>Open Google Map Directions</a>` : ''}
+                    </div>
+                </div>
+            `).join('') || '<div class="col-12 text-center text-muted">No merchants found for this location.</div>';
+        }
+
+        window.onload = function() {
+            const user = getCurrentUser();
+            if (user) {
+                if (user.role === 'admin') renderAdminDashboard();
+                else if (user.role === 'sales') renderSalesDashboard();
+                else if (user.role === 'merchant') renderMerchantDashboard();
+                else if (user.role === 'directory') renderMerchantDirectory();
             } else {
                 renderLogin();
             }
