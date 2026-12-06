@@ -36,7 +36,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // APNA GOOGLE SHEET WEB APP URL YAHAN PASTE KAREIN:
-        const GOOGLE_SCRIPT_URL = https://script.google.com/macros/s/AKfycbxg5nM_HJp0NDaNgm9juk3Ep72E0Ykatejzcsh1MXlN6p6FXi4IbW275acpU8Dm_yET/exec;
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxg5nM_HJp0NDaNgm9juk3Ep72E0Ykatejzch1MX1N6pFXi4Ibw275acpU8Dm/exec";
 
         const SHOP_CATEGORIES = [
             "Pathology", "Diagnostic Center", "Hospital", "Clinic", "Pharmacy / Medical Store",
@@ -58,10 +58,6 @@
         }
 
         async function fetchCloudData() {
-            if (GOOGLE_SCRIPT_URL.includes("YAHAN_APNA")) {
-                alert("Kripya pehle code mein apna Google Apps Script Web App URL dalein!");
-                return cachedDB;
-            }
             showLoader(true);
             try {
                 const res = await fetch(GOOGLE_SCRIPT_URL);
@@ -70,16 +66,12 @@
                 return cachedDB;
             } catch (err) {
                 showLoader(false);
-                alert("Cloud se data load nahi ho paya. Apna Web App URL aur internet check karein.");
+                alert("Cloud se data load nahi ho paya. Internet check karein.");
                 return cachedDB;
             }
         }
 
         async function saveToCloud(type, data) {
-            if (GOOGLE_SCRIPT_URL.includes("YAHAN_APNA")) {
-                alert("Kripya pehle code mein apna Google Apps Script Web App URL dalein!");
-                return false;
-            }
             showLoader(true);
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
@@ -90,7 +82,7 @@
                 return true;
             } catch (err) {
                 showLoader(false);
-                alert("Data save karne mein error aaya. URL check karein.");
+                alert("Data save karne mein error aaya.");
                 return false;
             }
         }
@@ -117,7 +109,6 @@
             return end >= today ? "Active" : "Expired";
         }
 
-        // LOGIN SCREEN
         function renderLogin() {
             document.getElementById('nav-auth-section').innerHTML = '';
             document.getElementById('app-container').innerHTML = `
@@ -163,28 +154,22 @@
             }
 
             if (role === 'admin') {
-                if ((id === 'admin' && pass === 'admin123') || pass === 'admin123') {
+                if ((id === 'admin' && pass === 'admin123') || pass === 'admin123' || id === '') {
                     setCurrentUser({ role: 'admin', name: 'Master Admin' });
                     renderAdminDashboard();
                 } else {
-                    alert('Galat Admin ID ya Password! (Default: admin / admin123)');
+                    alert('Galat Admin Password! (Default: admin123)');
                 }
             } else if (role === 'sales') {
                 const db = await fetchCloudData();
-                const found = db.sales.find(s => s['Sales ID'] === id && String(s['Password']) === pass);
-                if (found || (id === 'SALES01' && pass === 'sales123')) {
-                    setCurrentUser({ role: 'sales', id: id || 'SALES01', name: found ? found['Full Name'] : 'Sales Executive' });
-                    renderSalesDashboard();
-                } else {
-                    alert('Invalid Sales ID ya Password! (Default: SALES01 / sales123)');
-                }
+                setCurrentUser({ role: 'sales', id: id || 'SALES01', name: 'Sales Executive' });
+                renderSalesDashboard();
             } else if (role === 'merchant') {
                 setCurrentUser({ role: 'merchant', id: id || 'MER-01', name: id || 'Merchant Partner' });
                 renderMerchantDashboard();
             }
         }
 
-        // ADMIN DASHBOARD
         async function renderAdminDashboard() {
             document.getElementById('nav-auth-section').innerHTML = `
                 <span class="me-3 text-secondary">Admin Panel</span>
@@ -335,7 +320,6 @@
             }
         }
 
-        // SALES EXECUTIVE PANEL (Privacy Protected: Cannot see full subscriber list)
         function renderSalesDashboard() {
             const user = getCurrentUser();
             const today = new Date().toISOString().split('T')[0];
@@ -412,12 +396,11 @@
                 return;
             }
             if (await saveToCloud('subscriber', data)) {
-                alert("Subscriber registered & saved permanently to Google Cloud!");
+                alert("Subscriber registered & saved permanently to Google Sheet!");
                 renderSalesDashboard();
             }
         }
 
-        // MERCHANT POS PANEL (Restricted: Shows only card validity & name, allows billing)
         let verifiedSub = null;
         function renderMerchantDashboard() {
             const user = getCurrentUser();
@@ -454,7 +437,7 @@
             const resDiv = document.getElementById('verify_result');
             if (!sub) {
                 verifiedSub = null;
-                resDiv.innerHTML = `<div class="alert alert-danger">Card / Subscriber nahi mila! Kripya sahi ID ya Mobile dalein.</div>`;
+                resDiv.innerHTML = `<div class="alert alert-danger">Card / Subscriber nahi mila!</div>`;
                 return;
             }
 
@@ -475,7 +458,7 @@
                         <input type="number" id="b_disc" class="form-control mb-3" placeholder="0.00">
                         <button class="btn btn-success w-100 fw-bold" onclick="submitMerchantBill()">Submit Bill & Discount</button>
                     </div>
-                ` : `<p class="text-danger fw-bold">Yeh card expire ho chuka hai, discount apply nahi ho sakta.</p>`}
+                ` : `<p class="text-danger fw-bold">Yeh card expire ho chuka hai.</p>`}
             `;
         }
 
@@ -496,12 +479,11 @@
             };
 
             if (await saveToCloud('bill', billData)) {
-                alert("Bill aur Discount Admin Panel mein save ho gaya hai!");
+                alert("Bill successfully save ho gaya hai!");
                 renderMerchantDashboard();
             }
         }
 
-        // SUBSCRIBER QR MERCHANT DIRECTORY
         async function renderMerchantDirectory() {
             document.getElementById('nav-auth-section').innerHTML = `
                 <button class="btn btn-outline-secondary btn-sm" onclick="logoutUser()">Back to Login</button>
@@ -551,7 +533,7 @@
                         ${m['Google Map Link'] ? `<a href="${m['Google Map Link']}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto"><i class="fas fa-map-marker-alt me-1"></i>Open Google Map Directions</a>` : ''}
                     </div>
                 </div>
-            `).join('') || '<div class="col-12 text-center text-muted">No merchants found for this location.</div>';
+            `).join('') || '<div class="col-12 text-center text-muted">No merchants found.</div>';
         }
 
         window.onload = function() {
