@@ -213,7 +213,7 @@
                 </ul>
 
                 <div class="tab-content">
-                    <!-- SUBSCRIBERS TAB (Admin Only) -->
+                    <!-- SUBSCRIBERS TAB -->
                     <div class="tab-pane fade show active" id="tab-subs">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover align-middle">
@@ -240,11 +240,15 @@
                         </div>
                     </div>
 
-                    <!-- ADMIN ADD SUBSCRIBER -->
+                    <!-- ADMIN ADD SUBSCRIBER (Auto ID) -->
                     <div class="tab-pane fade" id="tab-add-sub">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Admin: Register New Subscriber</h5>
                             <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Subscriber ID (Auto) *</label>
+                                    <input type="text" id="adm_sub_id" class="form-control bg-light fw-bold" value="MWH-${Math.floor(100000 + Math.random() * 900000)}" readonly>
+                                </div>
                                 <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="adm_s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
                                 <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="adm_s_start" class="form-control" value="${new Date().toISOString().split('T')[0]}"></div>
                                 <div class="col-md-4"><label class="form-label">Card End Date *</label><input type="date" id="adm_s_end" class="form-control" value="${new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0]}"></div>
@@ -291,7 +295,7 @@
                         </div>
                     </div>
 
-                    <!-- ADD SALES EXECUTIVE -->
+                    <!-- ADD SALES EXECUTIVE (Auto ID) -->
                     <div class="tab-pane fade" id="tab-add-sales">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Register New Sales Executive</h5>
@@ -332,11 +336,15 @@
                         </div>
                     </div>
 
-                    <!-- ADD MERCHANT -->
+                    <!-- ADD MERCHANT (Auto ID) -->
                     <div class="tab-pane fade" id="tab-add-merch">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Onboard New Merchant</h5>
                             <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Merchant ID (Auto) *</label>
+                                    <input type="text" id="m_id" class="form-control bg-light fw-bold" value="MER-${Math.floor(10000 + Math.random() * 90000)}" readonly>
+                                </div>
                                 <div class="col-md-4"><label class="form-label">Shop Name *</label><input type="text" id="m_shop" class="form-control"></div>
                                 <div class="col-md-4"><label class="form-label">Category *</label>
                                     <select id="m_cat" class="form-select">${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
@@ -386,6 +394,7 @@
 
         async function adminSaveSubscriber() {
             const data = {
+                subId: document.getElementById('adm_sub_id').value.trim(),
                 cardNumber: document.getElementById('adm_s_card').value,
                 startDate: document.getElementById('adm_s_start').value,
                 endDate: document.getElementById('adm_s_end').value,
@@ -408,7 +417,7 @@
             };
             if (!data.name || !data.mobile) { alert("Name aur Mobile zaroori hai!"); return; }
             if (await saveToCloud('subscriber', data)) {
-                alert("Subscriber registered successfully by Admin!");
+                alert("Subscriber registered successfully with ID: " + data.subId);
                 renderAdminDashboard();
             }
         }
@@ -426,13 +435,14 @@
                 return;
             }
             if (await saveToCloud('sales', data)) {
-                alert("Sales Executive created successfully!");
+                alert("Sales Executive created successfully with ID: " + data.salesId);
                 renderAdminDashboard();
             }
         }
 
         async function saveMerchant() {
             const data = {
+                merchId: document.getElementById('m_id').value.trim(),
                 shopName: document.getElementById('m_shop').value,
                 category: document.getElementById('m_cat').value,
                 owner: document.getElementById('m_owner').value,
@@ -451,7 +461,7 @@
             };
             if (!data.shopName || !data.mobile) { alert("Shop Name aur Mobile zaroori hai!"); return; }
             if (await saveToCloud('merchant', data)) {
-                alert("Merchant saved successfully!");
+                alert("Merchant saved successfully with ID: " + data.merchId);
                 renderAdminDashboard();
             }
         }
@@ -462,6 +472,7 @@
             const nextYear = new Date();
             nextYear.setFullYear(nextYear.getFullYear() + 1);
             const endDefault = nextYear.toISOString().split('T')[0];
+            const autoSubId = 'MWH-' + Math.floor(100000 + Math.random() * 900000);
 
             document.getElementById('nav-auth-section').innerHTML = `
                 <span class="me-3 text-secondary">Sales: <b>${user.name} (${user.id})</b></span>
@@ -471,6 +482,10 @@
                 <h3 class="mb-3 fw-bold" style="color:#006a60;">New Subscriber Registration</h3>
                 <div class="card p-4">
                     <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Subscriber ID (Auto) *</label>
+                            <input type="text" id="s_sub_id" class="form-control bg-light fw-bold" value="${autoSubId}" readonly>
+                        </div>
                         <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
                         <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="s_start" class="form-control" value="${today}"></div>
                         <div class="col-md-4"><label class="form-label">Card End Date *</label><input type="date" id="s_end" class="form-control" value="${endDefault}"></div>
@@ -507,30 +522,32 @@
         async function saveSubscriber() {
             const user = getCurrentUser();
             const data = {
-                cardNumber: document.getElementById('s_card').value,
-                startDate: document.getElementById('s_start').value,
-                endDate: document.getElementById('s_end').value,
-                name: document.getElementById('s_name').value,
-                gender: document.getElementById('s_gender').value,
-                age: document.getElementById('s_age').value,
-                dob: document.getElementById('s_dob').value,
-                mobile: document.getElementById('s_mob').value,
-                aadhaar: document.getElementById('s_aadhaar').value,
-                family: document.getElementById('s_fam').value,
-                ayushman: document.getElementById('s_ayush').value,
-                address: document.getElementById('s_addr').value,
-                village: document.getElementById('s_vill').value,
-                taluka: document.getElementById('s_tal').value,
-                district: document.getElementById('s_dist').value,
-                state: document.getElementById('s_state').value,
-                pincode: document.getElementById('s_pin').value,
-                consent: document.getElementById('s_consent').checked ? 'Yes' : 'No',
-                salesId: user.id
+                subId: document.getElementById('s_sub_id') ? document.getElementById('s_sub_id').value.trim() : document.getElementById('adm_sub_id').value.trim(),
+                cardNumber: document.getElementById('s_card') ? document.getElementById('s_card').value : document.getElementById('adm_s_card').value,
+                startDate: document.getElementById('s_start') ? document.getElementById('s_start').value : document.getElementById('adm_s_start').value,
+                endDate: document.getElementById('s_end') ? document.getElementById('s_end').value : document.getElementById('adm_s_end').value,
+                name: document.getElementById('s_name') ? document.getElementById('s_name').value : document.getElementById('adm_s_name').value,
+                gender: document.getElementById('s_gender') ? document.getElementById('s_gender').value : document.getElementById('adm_s_gender').value,
+                age: document.getElementById('s_age') ? document.getElementById('s_age').value : document.getElementById('adm_s_age').value,
+                dob: document.getElementById('s_dob') ? document.getElementById('s_dob').value : document.getElementById('adm_s_dob').value,
+                mobile: document.getElementById('s_mob') ? document.getElementById('s_mob').value : document.getElementById('adm_s_mob').value,
+                aadhaar: document.getElementById('s_aadhaar') ? document.getElementById('s_aadhaar').value : document.getElementById('adm_s_aadhaar').value,
+                family: document.getElementById('s_fam') ? document.getElementById('s_fam').value : document.getElementById('adm_s_fam').value,
+                ayushman: document.getElementById('s_ayush') ? document.getElementById('s_ayush').value : document.getElementById('adm_s_ayush').value,
+                address: document.getElementById('s_addr') ? document.getElementById('s_addr').value : document.getElementById('adm_s_addr').value,
+                village: document.getElementById('s_vill') ? document.getElementById('s_vill').value : document.getElementById('adm_s_vill').value,
+                taluka: document.getElementById('s_tal') ? document.getElementById('s_tal').value : document.getElementById('adm_s_tal').value,
+                district: document.getElementById('s_dist') ? document.getElementById('s_dist').value : document.getElementById('adm_s_dist').value,
+                state: document.getElementById('s_state') ? document.getElementById('s_state').value : document.getElementById('adm_s_state').value,
+                pincode: document.getElementById('s_pin') ? document.getElementById('s_pin').value : document.getElementById('adm_s_pin').value,
+                consent: document.getElementById('s_consent') ? (document.getElementById('s_consent').checked ? 'Yes' : 'No') : 'Yes',
+                salesId: user ? user.id : 'ADMIN'
             };
             if (!data.name || !data.mobile) { alert("Name aur Mobile zaroori hai!"); return; }
             if (await saveToCloud('subscriber', data)) {
                 alert("Subscriber registered successfully!");
-                renderSalesDashboard();
+                if (user && user.role === 'sales') renderSalesDashboard();
+                else renderAdminDashboard();
             }
         }
 
