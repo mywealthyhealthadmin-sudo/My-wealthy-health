@@ -127,7 +127,7 @@
                             <div id="cred-fields">
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">User ID / Username</label>
-                                    <input type="text" id="login-id" class="form-control" placeholder="e.g. admin or SALES01">
+                                    <input type="text" id="login-id" class="form-control" placeholder="e.g. admin or MWH-EXC-1001">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">Password</label>
@@ -260,12 +260,15 @@
                         </div>
                     </div>
 
-                    <!-- ADD SALES EXECUTIVE TAB -->
+                    <!-- ADD SALES EXECUTIVE TAB (AUTO ID) -->
                     <div class="tab-pane fade" id="tab-add-sales">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Register New Sales Executive</h5>
                             <div class="row g-3">
-                                <div class="col-md-4"><label class="form-label">Sales Executive ID *</label><input type="text" id="sl_id" class="form-control" placeholder="e.g. SALES01"></div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Sales Executive ID (Auto-Generated) *</label>
+                                    <input type="text" id="sl_id" class="form-control bg-light fw-bold" value="MWH-EXC-${Math.floor(1000 + Math.random() * 9000)}" readonly>
+                                </div>
                                 <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="sl_name" class="form-control" placeholder="Enter full name"></div>
                                 <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="sl_mob" class="form-control" placeholder="10-digit mobile"></div>
                                 <div class="col-md-6"><label class="form-label">Login Password *</label><input type="text" id="sl_pass" class="form-control" placeholder="Set password for login"></div>
@@ -359,11 +362,11 @@
                 area: document.getElementById('sl_area').value.trim()
             };
             if (!data.salesId || !data.name || !data.mobile || !data.password) {
-                alert("Sales ID, Name, Mobile aur Password bharna zaroori hai!");
+                alert("Name, Mobile aur Password bharna zaroori hai!");
                 return;
             }
             if (await saveToCloud('sales', data)) {
-                alert("Sales Executive successfully ban gaya hai!");
+                alert("Sales Executive successfully ban gaya! ID: " + data.salesId);
                 renderAdminDashboard();
             }
         }
