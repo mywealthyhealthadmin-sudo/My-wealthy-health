@@ -35,7 +35,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // APNA GOOGLE SHEET WEB APP URL YAHAN FIXED HAI:
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxg5nM_HJp0NDaNgm9juk3Ep72E0Ykatejzch1MX1N6pFXi4Ibw275acpU8Dm/exec";
 
         const SHOP_CATEGORIES = [
@@ -118,7 +117,7 @@
                             <h3 class="text-center mb-4" style="color:#006a60;"><i class="fas fa-shield-alt me-2"></i>Portal Login</h3>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Login Role</label>
-                                <select id="login-role" class="form-select">
+                                <select id="login-role" class="form-select" onchange="toggleCredFields()">
                                     <option value="admin">Admin (Master Control)</option>
                                     <option value="sales">Sales Executive</option>
                                     <option value="merchant">Merchant (Card Verification & Billing)</option>
@@ -142,6 +141,11 @@
             `;
         }
 
+        function toggleCredFields() {
+            const role = document.getElementById('login-role').value;
+            document.getElementById('cred-fields').style.display = (role === 'directory') ? 'none' : 'block';
+        }
+
         async function handleLogin() {
             const role = document.getElementById('login-role').value;
             const id = document.getElementById('login-id').value.trim();
@@ -154,18 +158,27 @@
             }
 
             if (role === 'admin') {
-                if ((id === 'admin' && pass === 'admin123') || pass === 'admin123' || id === '') {
+                if ((id === 'admin' && pass === 'admin123') || pass === 'admin123') {
                     setCurrentUser({ role: 'admin', name: 'Master Admin' });
                     renderAdminDashboard();
                 } else {
                     alert('Galat Admin Password! (Default: admin123)');
                 }
             } else if (role === 'sales') {
+                if (!id || !pass) { alert("Sales ID aur Password dalein!"); return; }
                 const db = await fetchCloudData();
-                setCurrentUser({ role: 'sales', id: id || 'SALES01', name: 'Sales Executive' });
-                renderSalesDashboard();
+                const salesUser = db.sales.find(s => String(s['Sales ID']).toLowerCase() === id.toLowerCase() && String(s['Password']) === pass);
+                if (salesUser) {
+                    setCurrentUser({ role: 'sales', id: salesUser['Sales ID'], name: salesUser['Full Name'] });
+                    renderSalesDashboard();
+                } else {
+                    alert("Invalid Sales ID ya Password! Pehle Admin panel se Sales Executive banayein.");
+                }
             } else if (role === 'merchant') {
-                setCurrentUser({ role: 'merchant', id: id || 'MER-01', name: id || 'Merchant Partner' });
+                if (!id) { alert("Merchant ID dalein!"); return; }
+                const db = await fetchCloudData();
+                const merch = db.merchants.find(m => String(m['Merchant ID']).toLowerCase() === id.toLowerCase());
+                setCurrentUser({ role: 'merchant', id: merch ? merch['Merchant ID'] : id, name: merch ? merch['Shop Name'] : id });
                 renderMerchantDashboard();
             }
         }
@@ -191,12 +204,15 @@
 
                 <ul class="nav nav-tabs mb-3" id="adminTabs">
                     <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-subs">Subscribers (${db.subscribers.length})</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-sales">Sales Team (${db.sales.length})</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-sales">+ Add Sales Executive</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-merch">Merchants (${db.merchants.length})</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-merch">+ Add Merchant</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-bills">Billing Logs (${db.bills.length})</a></li>
                 </ul>
 
                 <div class="tab-content">
+                    <!-- SUBSCRIBERS TAB -->
                     <div class="tab-pane fade show active" id="tab-subs">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover align-middle">
@@ -223,6 +239,43 @@
                         </div>
                     </div>
 
+                    <!-- SALES TEAM LIST TAB -->
+                    <div class="tab-pane fade" id="tab-sales">
+                        <div class="card p-3 table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr><th>Sales ID</th><th>Full Name</th><th>Mobile Number</th><th>Password</th><th>District / Area</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${db.sales.map(sl => `<tr>
+                                        <td><b>${sl['Sales ID'] || ''}</b></td>
+                                        <td>${sl['Full Name'] || ''}</td>
+                                        <td>${sl['Mobile Number'] || ''}</td>
+                                        <td><code>${sl['Password'] || ''}</code></td>
+                                        <td>${sl['District / Area'] || '-'}</td>
+                                        <td><span class="badge bg-success">${sl['Status'] || 'Active'}</span></td>
+                                    </tr>`).join('') || '<tr><td colspan="6" class="text-center">Abhi koi Sales Executive nahi joda gaya hai. "+ Add Sales Executive" tab se jodein.</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ADD SALES EXECUTIVE TAB -->
+                    <div class="tab-pane fade" id="tab-add-sales">
+                        <div class="card p-4">
+                            <h5 class="mb-3 fw-bold" style="color:#006a60;">Register New Sales Executive</h5>
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label">Sales Executive ID *</label><input type="text" id="sl_id" class="form-control" placeholder="e.g. SALES01"></div>
+                                <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="sl_name" class="form-control" placeholder="Enter full name"></div>
+                                <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="sl_mob" class="form-control" placeholder="10-digit mobile"></div>
+                                <div class="col-md-6"><label class="form-label">Login Password *</label><input type="text" id="sl_pass" class="form-control" placeholder="Set password for login"></div>
+                                <div class="col-md-6"><label class="form-label">Assigned District / Area</label><input type="text" id="sl_area" class="form-control" placeholder="e.g. Pune / Pimpri-Chinchwad"></div>
+                            </div>
+                            <button class="btn btn-teal mt-3 px-4 fw-bold" onclick="saveSalesExecutive()">Create Sales Executive</button>
+                        </div>
+                    </div>
+
+                    <!-- MERCHANTS TAB -->
                     <div class="tab-pane fade" id="tab-merch">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover">
@@ -245,9 +298,10 @@
                         </div>
                     </div>
 
+                    <!-- ADD MERCHANT TAB -->
                     <div class="tab-pane fade" id="tab-add-merch">
                         <div class="card p-4">
-                            <h5 class="mb-3">Onboard New Merchant</h5>
+                            <h5 class="mb-3 fw-bold" style="color:#006a60;">Onboard New Merchant</h5>
                             <div class="row g-3">
                                 <div class="col-md-4"><label class="form-label">Shop Name *</label><input type="text" id="m_shop" class="form-control"></div>
                                 <div class="col-md-4"><label class="form-label">Category *</label>
@@ -267,10 +321,11 @@
                                 <div class="col-md-2"><label class="form-label">Shop Act / Udyam</label><input type="text" id="m_act" class="form-control"></div>
                                 <div class="col-md-2"><label class="form-label">FSSAI License No</label><input type="text" id="m_fssai" class="form-control"></div>
                             </div>
-                            <button class="btn btn-teal mt-3" onclick="saveMerchant()">Save Merchant to Sheet</button>
+                            <button class="btn btn-teal mt-3 px-4 fw-bold" onclick="saveMerchant()">Save Merchant</button>
                         </div>
                     </div>
 
+                    <!-- BILLING LOGS TAB -->
                     <div class="tab-pane fade" id="tab-bills">
                         <div class="card p-3 table-responsive">
                             <table class="table table-striped">
@@ -295,6 +350,24 @@
             `;
         }
 
+        async function saveSalesExecutive() {
+            const data = {
+                salesId: document.getElementById('sl_id').value.trim(),
+                name: document.getElementById('sl_name').value.trim(),
+                mobile: document.getElementById('sl_mob').value.trim(),
+                password: document.getElementById('sl_pass').value.trim(),
+                area: document.getElementById('sl_area').value.trim()
+            };
+            if (!data.salesId || !data.name || !data.mobile || !data.password) {
+                alert("Sales ID, Name, Mobile aur Password bharna zaroori hai!");
+                return;
+            }
+            if (await saveToCloud('sales', data)) {
+                alert("Sales Executive successfully ban gaya hai!");
+                renderAdminDashboard();
+            }
+        }
+
         async function saveMerchant() {
             const data = {
                 shopName: document.getElementById('m_shop').value,
@@ -315,7 +388,7 @@
             };
             if (!data.shopName || !data.mobile) { alert("Shop Name aur Mobile zaroori hai!"); return; }
             if (await saveToCloud('merchant', data)) {
-                alert("Merchant successfully Google Sheet mein save ho gaya!");
+                alert("Merchant successfully save ho gaya!");
                 renderAdminDashboard();
             }
         }
@@ -328,7 +401,7 @@
             const endDefault = nextYear.toISOString().split('T')[0];
 
             document.getElementById('nav-auth-section').innerHTML = `
-                <span class="me-3 text-secondary">Sales: <b>${user.id}</b></span>
+                <span class="me-3 text-secondary">Sales: <b>${user.name} (${user.id})</b></span>
                 <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
             `;
             document.getElementById('app-container').innerHTML = `
@@ -396,7 +469,7 @@
                 return;
             }
             if (await saveToCloud('subscriber', data)) {
-                alert("Subscriber registered & saved permanently to Google Sheet!");
+                alert("Subscriber registered & saved!");
                 renderSalesDashboard();
             }
         }
@@ -405,7 +478,7 @@
         function renderMerchantDashboard() {
             const user = getCurrentUser();
             document.getElementById('nav-auth-section').innerHTML = `
-                <span class="me-3 text-secondary">Merchant POS</span>
+                <span class="me-3 text-secondary">Merchant: <b>${user.name}</b></span>
                 <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
             `;
             document.getElementById('app-container').innerHTML = `
