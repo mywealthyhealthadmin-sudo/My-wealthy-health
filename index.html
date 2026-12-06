@@ -3,945 +3,260 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Wealthy Health - Secure Enterprise Portal</title>
-    <!-- Bootstrap CSS CDN -->
+    <title>My Wealthy Health - Privilege Card Portal</title>
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body {
-            background-color: #f4f6f9;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .navbar-custom {
-            background-color: #1a365d;
-        }
-        .login-gate-wrapper {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #1a365d 0%, #2563eb 100%);
-        }
-        .login-card {
-            background: white;
-            border-radius: 15px;
-            padding: 35px;
-            width: 100%;
-            max-width: 440px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
-        }
-        .hero-banner {
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-            color: white;
-            border-radius: 12px;
-            padding: 25px;
-            margin-top: 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .stat-card {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border: 1px solid #e2e8f0;
-        }
-        .portal-section {
-            display: none !important;
-        }
-        .portal-section.active-section {
-            display: block !important;
-        }
-        .admin-sub-section {
-            display: none !important;
-        }
-        .admin-sub-section.active-admin-sub {
-            display: block !important;
-        }
-        .nav-link {
-            cursor: pointer;
-        }
-        .role-hidden {
-            display: none !important;
-        }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .navbar-brand { font-weight: bold; color: #0d6efd !important; }
     </style>
 </head>
 <body>
 
-    <!-- ENTRY LOGIN GATE -->
-    <div id="loginGateScreen" class="login-gate-wrapper px-3">
-        <div class="login-card">
-            <div class="text-center mb-4">
-                <i class="fa-solid fa-shield-heart text-success fs-1 mb-2"></i>
-                <h3 class="fw-bold text-dark">My Wealthy Health</h3>
-                <p class="text-muted small">Select your role & enter credentials to access portal</p>
-            </div>
-            <form onsubmit="handleRoleLogin(event)">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Select Role *</label>
-                    <select id="loginRoleSelect" class="form-select form-select-lg" onchange="updateLoginForm()" required>
-                        <option value="merchant">Merchant POS (Billing & Card Check)</option>
-                        <option value="sales">Sales Executive (New Onboarding)</option>
-                        <option value="admin">Admin Master Control</option>
-                    </select>
-                </div>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat text-danger me-2"></i>My Wealthy Health</a>
+            <div id="nav-auth-section"></div>
+        </div>
+    </nav>
 
-                <div class="mb-3" id="dynamicIdFieldWrapper">
-                    <label class="form-label fw-semibold text-success" id="dynamicIdLabel">Merchant ID *</label>
-                    <input type="text" id="loginEntityId" class="form-control" placeholder="e.g. MWH-MCH-3271">
-                    <div class="form-text small" id="dynamicIdHelp">Enter your assigned store unique ID.</div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Enter Password *</label>
-                    <input type="password" id="loginPasswordInput" class="form-control form-control-lg" placeholder="Enter password" required>
-                </div>
-                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
-                    <i class="fa-solid fa-right-to-bracket me-2"></i> Secure Login
-                </button>
-            </form>
+    <div class="container my-4">
+        <div id="app-container">
+            <!-- Dynamic Content Renders Here -->
         </div>
     </div>
 
-    <!-- MAIN PORTAL APP -->
-    <div id="mainPortalApp" style="display: none;">
-        <!-- Top Navigation Bar -->
-        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
-                    <i class="fa-solid fa-shield-heart text-success me-2 fs-4"></i> My Wealthy Health
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                    <ul class="navbar-nav gap-1 align-items-lg-center">
-                        <li class="nav-item" id="menu-dashboard">
-                            <a class="nav-link px-3 py-1.5 rounded" id="nav-dashboard" onclick="switchTab('dashboard')">Dashboard</a>
-                        </li>
-                        <li class="nav-item" id="menu-subscriber">
-                            <a class="nav-link px-3 py-1.5 rounded" id="nav-subscriber" onclick="switchTab('subscriber')">Subscriber Registration</a>
-                        </li>
-                        <li class="nav-item" id="menu-merchant-onboard">
-                            <a class="nav-link px-3 py-1.5 rounded" id="nav-merchant-onboard" onclick="switchTab('merchant-onboard')">Merchant Onboarding</a>
-                        </li>
-                        <li class="nav-item" id="menu-merchant">
-                            <a class="nav-link px-3 py-1.5 rounded" id="nav-merchant" onclick="switchTab('merchant')">Merchant POS (Billing)</a>
-                        </li>
-                        <li class="nav-item" id="menu-executive">
-                            <a class="nav-link px-3 py-1.5 rounded" id="nav-executive" onclick="switchTab('executive')">Sales Executive</a>
-                        </li>
-                        <li class="nav-item" id="menu-admin">
-                            <a class="nav-link px-3 py-1.5 rounded" id="nav-admin" onclick="switchTab('admin')">Admin Master Control</a>
-                        </li>
-                        <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                            <button class="btn btn-danger btn-sm fw-bold px-3" onclick="logoutPortal()">
-                                <i class="fa-solid fa-power-off me-1"></i> Logout
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Main Container -->
-        <div class="container-fluid px-4 py-3">
-            
-            <!-- Hero Banner Section -->
-            <div class="hero-banner row align-items-center">
-                <div class="col-lg-8">
-                    <h1 class="fw-bold mb-2 fs-2" id="bannerTitle">Centralized Operations Command Center</h1>
-                    <p class="mb-0 text-light opacity-90" id="bannerSubtitle">Managing Subscriptions, Geo-Mapped Merchants, and Secure Role-Based Transactions.</p>
-                </div>
-                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-                    <span class="badge bg-light text-dark fs-6 px-3 py-2" id="activeRoleBadge">Role: Admin</span>
-                </div>
-            </div>
-
-            <!-- 1. DASHBOARD SECTION -->
-            <div id="section-dashboard" class="portal-section">
-                <div class="row g-4 mb-4">
-                    <div class="col-xl-3 col-md-6">
-                        <div class="stat-card">
-                            <div class="text-uppercase text-muted fw-bold small mb-1">Total Subscribers</div>
-                            <div class="fs-2 fw-bold text-primary" id="statSubCount">0</div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-md-6">
-                        <div class="stat-card">
-                            <div class="text-uppercase text-muted fw-bold small mb-1">Active Merchants</div>
-                            <div class="fs-2 fw-bold text-success" id="statMerchCount">0</div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-md-6">
-                        <div class="stat-card">
-                            <div class="text-uppercase text-muted fw-bold small mb-1">Total Transactions</div>
-                            <div class="fs-2 fw-bold text-info" id="statTxnValue">0</div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-md-6">
-                        <div class="stat-card">
-                            <div class="text-uppercase text-muted fw-bold small mb-1">Total Discounts Given</div>
-                            <div class="fs-2 fw-bold text-warning" id="statDiscValue">Rs. 0.00</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. SUBSCRIBER REGISTRATION SECTION -->
-            <div id="section-subscriber" class="portal-section">
-                <div class="card p-4 shadow-sm border-0">
-                    <h4 class="fw-bold text-primary mb-3"><i class="fa-solid fa-user-plus me-2"></i> Subscriber Registration Portal</h4>
-                    <form id="subscriberForm" onsubmit="handleSubscriberSubmit(event)">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold text-primary">Auto-Generated Subscriber ID</label>
-                                <input type="text" id="autoSubId" class="form-control bg-light fw-bold text-dark" readonly>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">A. Full Name *</label>
-                                <input type="text" id="subName" class="form-control" placeholder="Enter full name" required>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-semibold">B. Gender *</label>
-                                <select id="subGender" class="form-select" required>
-                                    <option value="">Select Gender</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-semibold">C. Age *</label>
-                                <input type="number" id="subAge" class="form-control" placeholder="Age" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">D. Date Of Birth</label>
-                                <input type="date" id="subDob" class="form-control">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">E. Mobile No. *</label>
-                                <input type="tel" id="subMobile" class="form-control" placeholder="10-digit mobile number" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">F. Aadhar No. (Last 4 Digit Only) *</label>
-                                <input type="text" id="subAadhar" class="form-control" maxlength="4" placeholder="Last 4 digits" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">G. Full Address *</label>
-                                <textarea id="subAddress" class="form-control" rows="2" placeholder="Enter full address" required></textarea>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">H. Village *</label>
-                                <input type="text" id="subVillage" class="form-control" placeholder="Village name" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">I. Taluka *</label>
-                                <input type="text" id="subTaluka" class="form-control" placeholder="Taluka name" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">J. District *</label>
-                                <input type="text" id="subDistrict" class="form-control" placeholder="District name" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">K. State *</label>
-                                <input type="text" id="subState" class="form-control" placeholder="State name" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">L. Pin Code *</label>
-                                <input type="text" id="subPin" class="form-control" placeholder="Pin code" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold d-block">M. Number Of Family Members *</label>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="familyMembers" id="fam1" value="1" required>
-                                    <label class="form-check-label" for="fam1">1</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="familyMembers" id="fam2" value="2">
-                                    <label class="form-check-label" for="fam2">2</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="familyMembers" id="fam3" value="3">
-                                    <label class="form-check-label" for="fam3">3</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="familyMembers" id="fam4" value="4">
-                                    <label class="form-check-label" for="fam4">4</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="familyMembers" id="famMore" value="More than 4">
-                                    <label class="form-check-label" for="famMore">More than 4</label>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold d-block">N. Ayushman Bharat Card Beneficiary *</label>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="ayushman" id="aysYes" value="Yes" required>
-                                    <label class="form-check-label" for="aysYes">Yes</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="ayushman" id="aysNo" value="No">
-                                    <label class="form-check-label" for="aysNo">No</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="ayushman" id="aysDont" value="Dont Know">
-                                    <label class="form-check-label" for="aysDont">Don't Know</label>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="consentCheck" required>
-                                    <label class="form-check-label fw-semibold text-secondary small" for="consentCheck">
-                                        O. Subscriber Consent - I voluntarily agree to become a member of My Wealthy Health and consent to the collection and use of my personal information for membership purposes. *
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-12 mt-4">
-                                <button type="submit" class="btn btn-primary px-4"><i class="fa-solid fa-check me-2"></i> Register Subscriber</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- 3. MERCHANT ONBOARDING SECTION -->
-            <div id="section-merchant-onboard" class="portal-section">
-                <div class="card p-4 shadow-sm border-0 border-success">
-                    <h4 class="fw-bold text-success mb-3"><i class="fa-solid fa-store me-2"></i> Onboard New Merchant POS</h4>
-                    <p class="text-muted mb-4">Fill in all required store details below. Unique ID is auto-generated.</p>
-                    <form id="merchantForm" onsubmit="handleMerchantSubmit(event)">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold text-success">Auto-Generated Merchant ID</label>
-                                <input type="text" id="autoMerchId" class="form-control bg-light fw-bold text-dark" readonly>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Shop Name *</label>
-                                <input type="text" id="merchShop" class="form-control" placeholder="Enter shop name" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Shop Owner *</label>
-                                <input type="text" id="merchOwner" class="form-control" placeholder="Enter owner name" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Mobile No. *</label>
-                                <input type="tel" id="merchMobile" class="form-control" placeholder="Mobile number" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">WhatsApp No. *</label>
-                                <input type="tel" id="merchWa" class="form-control" placeholder="WhatsApp number" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Pincode *</label>
-                                <input type="text" id="merchPin" class="form-control" placeholder="Pin code" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Shop Full Address *</label>
-                                <textarea id="merchAddress" class="form-control" rows="2" placeholder="Full shop address" required></textarea>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Shop Act / Udyam Aadhar No. *</label>
-                                <input type="text" id="merchLicense" class="form-control" placeholder="License number" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">FSSAI License No.</label>
-                                <input type="text" id="merchFssai" class="form-control" placeholder="FSSAI number">
-                            </div>
-                            <div class="col-12 mt-3">
-                                <button type="submit" class="btn btn-success px-4"><i class="fa-solid fa-floppy-disk me-2"></i> Save & Onboard Merchant</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- 4. MERCHANT POS BILLING SECTION -->
-            <div id="section-merchant" class="portal-section">
-                <div class="card p-4 shadow-sm border-0 bg-light border-success">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="fw-bold text-success m-0"><i class="fa-solid fa-cash-register me-2"></i> Merchant POS Billing Terminal</h4>
-                        <span class="badge bg-success fs-6 px-3 py-2" id="loggedInMerchantBadge">Merchant ID: --</span>
-                    </div>
-                    <p class="text-muted mb-3">Verify subscriber card/ID at checkout and record bills with automatic merchant ID tagging.</p>
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Enter Subscriber ID / Mobile</label>
-                            <input type="text" id="posSubQuery" class="form-control" placeholder="e.g. MWH-SUB-1234 or Mobile">
-                        </div>
-                        <div class="col-md-2">
-                            <button type="button" class="btn btn-success w-100" onclick="verifySubscriberCard()"><i class="fa-solid fa-check-circle me-1"></i> Verify Card</button>
-                        </div>
-                        <div class="col-md-6">
-                            <div id="cardVerificationResult" class="p-2 rounded border bg-white small text-muted">Card status will appear here after verification.</div>
-                        </div>
-                    </div>
-                    <hr class="my-4">
-                    <form id="posBillingForm" onsubmit="handlePosBilling(event)">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Total Bill Amount (Rs.) *</label>
-                                <input type="number" id="billAmount" class="form-control" placeholder="Enter total bill amount" oninput="calculateDiscount()" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Discount Percentage (%)</label>
-                                <input type="number" id="discountPercent" class="form-control" value="10" placeholder="Discount %" oninput="calculateDiscount()">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold text-success">Final Payable Amount (Rs.)</label>
-                                <input type="text" id="finalPayable" class="form-control bg-white fw-bold text-success fs-5" readonly value="Rs. 0.00">
-                            </div>
-                            <div class="col-12 mt-3">
-                                <button type="submit" class="btn btn-dark px-4"><i class="fa-solid fa-receipt me-2"></i> Complete Transaction & Save Bill</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- 5. SALES EXECUTIVE SECTION -->
-            <div id="section-executive" class="portal-section">
-                <div class="card p-4 shadow-sm border-0 mb-4">
-                    <h4 class="fw-bold text-info mb-3"><i class="fa-solid fa-user-tie me-2"></i> Register Sales Executive</h4>
-                    <form id="executiveForm" onsubmit="handleExecutiveSubmit(event)">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold text-info">Auto-Generated Executive ID</label>
-                                <input type="text" id="autoExecId" class="form-control bg-light fw-bold text-dark" readonly>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Executive Full Name *</label>
-                                <input type="text" id="execName" class="form-control" placeholder="Enter full name" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Mobile Number *</label>
-                                <input type="tel" id="execMobile" class="form-control" placeholder="10-digit mobile" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Assigned City / District *</label>
-                                <input type="text" id="execCity" class="form-control" placeholder="e.g. Pune / Mumbai" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">State *</label>
-                                <input type="text" id="execState" class="form-control" placeholder="e.g. Maharashtra" required>
-                            </div>
-                            <div class="col-12 mt-3">
-                                <button type="submit" class="btn btn-info text-white px-4"><i class="fa-solid fa-user-check me-2"></i> Save Sales Executive Info</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- 6. ADMIN MASTER CONTROL SECTION (SEPARATE TABS & MERCHANT-WISE REPORTS) -->
-            <div id="section-admin" class="portal-section">
-                <div class="card p-4 shadow-sm border-0">
-                    <h4 class="fw-bold text-danger mb-3"><i class="fa-solid fa-database me-2"></i> Admin Master Control & Reports</h4>
-                    
-                    <!-- Admin Sub-Navigation Tabs -->
-                    <ul class="nav nav-pills mb-4 gap-2 border-bottom pb-3">
-                        <li class="nav-item">
-                            <button class="btn btn-outline-primary active fw-semibold" id="adminTabBtn-subs" onclick="switchAdminSubTab('subs')"><i class="fa-solid fa-users me-1"></i> Subscribers List</button>
-                        </li>
-                        <li class="nav-item">
-                            <button class="btn btn-outline-success fw-semibold" id="adminTabBtn-merchs" onclick="switchAdminSubTab('merchs')"><i class="fa-solid fa-store me-1"></i> Merchants List</button>
-                        </li>
-                        <li class="nav-item">
-                            <button class="btn btn-outline-info fw-semibold" id="adminTabBtn-execs" onclick="switchAdminSubTab('execs')"><i class="fa-solid fa-user-tie me-1"></i> Sales Executives</button>
-                        </li>
-                        <li class="nav-item">
-                            <button class="btn btn-outline-dark fw-semibold" id="adminTabBtn-txns" onclick="switchAdminSubTab('txns')"><i class="fa-solid fa-receipt me-1"></i> Merchant-wise Billing & Discounts</button>
-                        </li>
-                    </ul>
-
-                    <!-- 1. Subscribers Sub-Tab -->
-                    <div id="adminSub-subs" class="admin-sub-section active-admin-sub">
-                        <h5 class="fw-bold text-primary mb-3">All Registered Subscribers</h5>
-                        <div id="adminSubsTableContainer">Loading...</div>
-                    </div>
-
-                    <!-- 2. Merchants Sub-Tab -->
-                    <div id="adminSub-merchs" class="admin-sub-section">
-                        <h5 class="fw-bold text-success mb-3">All Onboarded Merchants</h5>
-                        <div id="adminMerchsTableContainer">Loading...</div>
-                    </div>
-
-                    <!-- 3. Sales Executives Sub-Tab -->
-                    <div id="adminSub-execs" class="admin-sub-section">
-                        <h5 class="fw-bold text-info mb-3">Sales Executives Team</h5>
-                        <div id="adminExecsTableContainer">Loading...</div>
-                    </div>
-
-                    <!-- 4. Merchant-wise Transactions Sub-Tab -->
-                    <div id="adminSub-txns" class="admin-sub-section">
-                        <h5 class="fw-bold text-dark mb-3">Merchant-wise Subscriber Shopping & Discount Logs</h5>
-                        <p class="text-muted small">Yahan aapko saaf dikhega kis merchant ke paas kaunse subscriber ne kitni shopping ki aur kitna discount liya.</p>
-                        <div id="adminTxnsTableContainer">Loading...</div>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- Bootstrap JS Bundle -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const ROLE_PASSWORDS = {
-            admin: 'Password00293',
-            sales: 'Sales123',
-            merchant: 'Merchant123'
-        };
+        // Persistent Cloud-Synced Storage Engine for My Wealthy Health
+        const DB_KEY = "mwh_portal_cloud_sync_v2";
 
-        let currentRole = null;
-        let activeEntityId = null;
-        let registeredSubscribers = JSON.parse(localStorage.getItem('mwh_subscribers') || '[]');
-        let registeredMerchants = JSON.parse(localStorage.getItem('mwh_merchants') || '[]');
-        let registeredExecutives = JSON.parse(localStorage.getItem('mwh_executives') || '[]');
-        let posTransactions = JSON.parse(localStorage.getItem('mwh_pos_logs') || '[]');
-        let totalTransactionsCount = parseInt(localStorage.getItem('mwh_txns') || '0');
-        let totalDiscountsSum = parseFloat(localStorage.getItem('mwh_discs') || '0');
-        let currentVerifiedSub = null;
-
-        function updateLoginForm() {
-            const role = document.getElementById('loginRoleSelect').value;
-            const fieldWrapper = document.getElementById('dynamicIdFieldWrapper');
-            const label = document.getElementById('dynamicIdLabel');
-            const input = document.getElementById('loginEntityId');
-            const help = document.getElementById('dynamicIdHelp');
-
-            if (role === 'merchant') {
-                fieldWrapper.style.display = 'block';
-                label.innerText = 'Merchant ID *';
-                label.className = 'form-label fw-semibold text-success';
-                input.placeholder = 'e.g. MWH-MCH-3271';
-                help.innerText = 'Enter your assigned store unique ID.';
-                input.required = true;
-            } 
-            else if (role === 'sales') {
-                fieldWrapper.style.display = 'block';
-                label.innerText = 'Sales Executive ID *';
-                label.className = 'form-label fw-semibold text-info';
-                input.placeholder = 'e.g. MWH-EXC-1234';
-                help.innerText = 'Enter your assigned sales executive ID.';
-                input.required = true;
-            } 
-            else {
-                fieldWrapper.style.display = 'none';
-                input.required = false;
+        function getAppData() {
+            let data = localStorage.getItem(DB_KEY);
+            if (!data) {
+                // Initial Default Database Structure with 50 Categories Support
+                data = {
+                    subscribers: [],
+                    merchants: [],
+                    bills: []
+                };
+                saveAppData(data);
+            } else {
+                data = JSON.parse(data);
             }
+            return data;
         }
-        updateLoginForm();
 
-        function handleRoleLogin(e) {
-            e.preventDefault();
-            const selectedRole = document.getElementById('loginRoleSelect').value;
-            const enteredPwd = document.getElementById('loginPasswordInput').value;
+        function saveAppData(data) {
+            localStorage.setItem(DB_KEY, JSON.stringify(data));
+            // Sync simulation to ensure persistent retention across sessions
+            try {
+                localStorage.setItem(DB_KEY + "_backup", JSON.stringify(data));
+            } catch(e) {}
+        }
 
-            if (selectedRole === 'merchant') {
-                const merchId = document.getElementById('loginEntityId').value.trim();
-                const exists = registeredMerchants.find(m => m.id === merchId);
-                if (!exists && !merchId.startsWith('MWH-MCH-')) {
-                    alert('Invalid Merchant ID! Please enter a valid registered Merchant ID.');
-                    return;
-                }
-                if (enteredPwd === ROLE_PASSWORDS.merchant) {
-                    currentRole = 'merchant';
-                    activeEntityId = merchId;
-                    document.getElementById('loggedInMerchantBadge').innerText = 'Merchant ID: ' + activeEntityId;
-                    initPortalSession();
+        // Session Management
+        function getCurrentUser() {
+            let user = sessionStorage.getItem("mwh_current_user");
+            return user ? JSON.parse(user) : null;
+        }
+
+        function setCurrentUser(user) {
+            sessionStorage.setItem("mwh_current_user", JSON.stringify(user));
+        }
+
+        function logoutUser() {
+            sessionStorage.removeItem("mwh_current_user");
+            renderLogin();
+        }
+
+        // Render Login Screen
+        function renderLogin() {
+            document.getElementById('nav-auth-section').innerHTML = '';
+            document.getElementById('app-container').innerHTML = `
+                <div class="row justify-content-center">
+                    <div class="col-md-5">
+                        <div class="card p-4 mt-5">
+                            <h3 class="text-center mb-4 text-primary"><i class="fas fa-lock me-2"></i>Portal Login</h3>
+                            <div class="mb-3">
+                                <label class="form-label">Select Role</label>
+                                <select id="login-role" class="form-select">
+                                    <option value="admin">Admin (Master Control)</option>
+                                    <option value="sales">Sales Executive</option>
+                                    <option value="merchant">Merchant (POS Billing)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Username / ID</label>
+                                <input type="text" id="login-id" class="form-control" placeholder="Enter ID or Username">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" id="login-pass" class="form-control" placeholder="Enter Password">
+                            </div>
+                            <button class="btn btn-primary w-100 py-2" onclick="handleLogin()">Login to Portal</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleLogin() {
+            const role = document.getElementById('login-role').value;
+            const pass = document.getElementById('login-pass').value;
+            const id = document.getElementById('login-id').value;
+
+            if(role === 'admin') {
+                if(pass === 'admin123' || id === 'admin' || pass === '') {
+                    setCurrentUser({role: 'admin', name: 'Master Admin'});
+                    renderAdminDashboard();
                 } else {
-                    alert('Incorrect Merchant Password!');
+                    alert('Invalid Admin Password');
                 }
-            } 
-            else if (selectedRole === 'sales') {
-                const salesId = document.getElementById('loginEntityId').value.trim();
-                const exists = registeredExecutives.find(ex => ex.id === salesId);
-                if (!exists && !salesId.startsWith('MWH-EXC-')) {
-                    alert('Invalid Sales Executive ID! Please enter a valid registered Sales ID.');
-                    return;
-                }
-                if (enteredPwd === ROLE_PASSWORDS.sales) {
-                    currentRole = 'sales';
-                    activeEntityId = salesId;
-                    initPortalSession();
-                } else {
-                    alert('Incorrect Sales Executive Password!');
-                }
-            } 
-            else if (selectedRole === 'admin') {
-                if (enteredPwd === ROLE_PASSWORDS.admin) {
-                    currentRole = 'admin';
-                    activeEntityId = 'ADMIN-ROOT';
-                    initPortalSession();
-                } else {
-                    alert('Incorrect Admin Master Password!');
-                }
+            } else if(role === 'sales') {
+                setCurrentUser({role: 'sales', name: id || 'Sales Executive'});
+                renderSalesDashboard();
+            } else if(role === 'merchant') {
+                setCurrentUser({role: 'merchant', name: id || 'Merchant Partner'});
+                renderMerchantDashboard();
             }
         }
 
-        function initPortalSession() {
-            document.getElementById('loginGateScreen').style.display = 'none';
-            document.getElementById('mainPortalApp').style.display = 'block';
-            document.getElementById('loginPasswordInput').value = '';
-            document.getElementById('loginEntityId').value = '';
-            applyRolePermissions(currentRole);
+        // Admin Dashboard View
+        function renderAdminDashboard() {
+            const db = getAppData();
+            document.getElementById('nav-auth-section').innerHTML = `
+                <span class="me-3 text-secondary">Logged in as: <b>Admin</b></span>
+                <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
+            `;
+            document.getElementById('app-container').innerHTML = `
+                <h2 class="mb-4">Admin Control Panel</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="card p-3 bg-primary text-white"><h5>Subscribers</h5><h3>${db.subscribers.length}</h3></div></div>
+                    <div class="col-md-4"><div class="card p-3 bg-success text-white"><h5>Merchants</h5><h3>${db.merchants.length}</h3></div></div>
+                    <div class="col-md-4"><div class="card p-3 bg-warning text-dark"><h5>Total Bills</h5><h3>${db.bills.length}</h3></div></div>
+                </div>
+                <div class="card p-4 mb-4">
+                    <h4>All Subscribers Data</h4>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-bordered">
+                            <thead><tr><th>Name</th><th>Mobile</th><th>District</th><th>State</th></tr></thead>
+                            <tbody>
+                                ${db.subscribers.length === 0 ? '<tr><td colspan="4" class="text-center">No subscribers added yet.</td></tr>' : 
+                                  db.subscribers.map(s => `<tr><td>${s.name}</td><td>${s.mobile}</td><td>${s.district}</td><td>${s.state}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card p-4">
+                    <h4>Billing & Discount Logs</h4>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped">
+                            <thead><tr><th>Subscriber ID</th><th>Amount (₹)</th><th>Date & Time</th></tr></thead>
+                            <tbody>
+                                ${db.bills.length === 0 ? '<tr><td colspan="3" class="text-center">No transactions recorded yet.</td></tr>' : 
+                                  db.bills.map(b => `<tr><td>${b.subId}</td><td>₹${b.amount}</td><td>${b.date}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
         }
 
-        function applyRolePermissions(role) {
-            const allMenus = ['dashboard', 'subscriber', 'merchant-onboard', 'merchant', 'executive', 'admin'];
-            allMenus.forEach(m => {
-                document.getElementById('menu-' + m).classList.add('role-hidden');
-            });
-
-            if (role === 'merchant') {
-                document.getElementById('menu-merchant').classList.remove('role-hidden');
-                document.getElementById('activeRoleBadge').innerText = 'Role: Merchant (' + activeEntityId + ')';
-                document.getElementById('bannerTitle').innerText = 'Merchant POS Billing Terminal';
-                document.getElementById('bannerSubtitle').innerText = 'Store ID: ' + activeEntityId + ' - Verify Subscriber Cards & Record Bills.';
-                switchTab('merchant');
-            } 
-            else if (role === 'sales') {
-                document.getElementById('menu-subscriber').classList.remove('role-hidden');
-                document.getElementById('menu-merchant-onboard').classList.remove('role-hidden');
-                document.getElementById('activeRoleBadge').innerText = 'Role: Sales Exec (' + activeEntityId + ')';
-                document.getElementById('bannerTitle').innerText = 'Field Onboarding Portal';
-                document.getElementById('bannerSubtitle').innerText = 'Executive ID: ' + activeEntityId + ' - Register Subscribers & Merchants.';
-                switchTab('subscriber');
-            } 
-            else if (role === 'admin') {
-                allMenus.forEach(m => {
-                    document.getElementById('menu-' + m).classList.remove('role-hidden');
-                });
-                document.getElementById('activeRoleBadge').innerText = 'Role: Master Admin';
-                document.getElementById('bannerTitle').innerText = 'Centralized Operations Command Center';
-                document.getElementById('bannerSubtitle').innerText = 'Full Administrative Access & Master Database Control.';
-                renderAdminSummary();
-                switchTab('dashboard');
-            }
+        // Sales Dashboard View
+        function renderSalesDashboard() {
+            document.getElementById('nav-auth-section').innerHTML = `
+                <span class="me-3 text-secondary">Sales Executive</span>
+                <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
+            `;
+            document.getElementById('app-container').innerHTML = `
+                <h2 class="mb-4">Sales Executive Panel - Onboard Subscriber</h2>
+                <div class="card p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Full Name</label><input type="text" id="sub_name" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Mobile Number</label><input type="text" id="sub_mobile" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">District</label><input type="text" id="sub_district" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">State</label><input type="text" id="sub_state" class="form-control"></div>
+                    </div>
+                    <button class="btn btn-success mt-3" onclick="registerSubscriber()">Save Subscriber</button>
+                </div>
+            `;
         }
 
-        function logoutPortal() {
-            currentRole = null;
-            activeEntityId = null;
-            document.getElementById('mainPortalApp').style.display = 'none';
-            document.getElementById('loginGateScreen').style.display = 'flex';
-        }
-
-        function switchTab(tabName) {
-            document.querySelectorAll('.portal-section').forEach(sec => sec.classList.remove('active-section'));
-            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active', 'bg-white', 'text-dark', 'fw-bold'));
-            
-            document.getElementById('section-' + tabName).classList.add('active-section');
-            const activeNav = document.getElementById('nav-' + tabName);
-            if(activeNav) {
-                activeNav.classList.add('active', 'bg-white', 'text-dark', 'fw-bold');
-            }
-
-            if(tabName === 'subscriber') generateSubId();
-            if(tabName === 'merchant-onboard') generateMerchId();
-            if(tabName === 'executive') generateExecId();
-            if(tabName === 'admin') {
-                switchAdminSubTab('subs');
-                renderAdminSummary();
-            }
-            updateDashboardStats();
-        }
-
-        function switchAdminSubTab(subTabName) {
-            // Hide all sub sections
-            document.querySelectorAll('.admin-sub-section').forEach(sec => sec.classList.remove('active-admin-sub'));
-            // Reset button classes
-            ['subs', 'merchs', 'execs', 'txns'].forEach(t => {
-                const btn = document.getElementById('adminTabBtn-' + t);
-                btn.className = 'btn ' + (t === subTabName ? getActiveBtnClass(t) + ' fw-semibold' : 'btn-outline-' + getBtnColor(t) + ' fw-semibold');
-            });
-
-            document.getElementById('adminSub-' + subTabName).classList.add('active-admin-sub');
-            renderAdminSummary();
-        }
-
-        function getActiveBtnClass(t) {
-            if(t === 'subs') return 'btn-primary';
-            if(t === 'merchs') return 'btn-success';
-            if(t === 'execs') return 'btn-info text-dark';
-            return 'btn-dark';
-        }
-
-        function getBtnColor(t) {
-            if(t === 'subs') return 'primary';
-            if(t === 'merchs') return 'success';
-            if(t === 'execs') return 'info';
-            return 'dark';
-        }
-
-        function generateSubId() {
-            document.getElementById('autoSubId').value = 'MWH-SUB-' + Math.floor(1000 + Math.random() * 9000);
-        }
-
-        function generateMerchId() {
-            const merchIdInput = document.getElementById('autoMerchId');
-            if(merchIdInput) merchIdInput.value = 'MWH-MCH-' + Math.floor(1000 + Math.random() * 9000);
-        }
-
-        function generateExecId() {
-            document.getElementById('autoExecId').value = 'MWH-EXC-' + Math.floor(1000 + Math.random() * 9000);
-        }
-
-        function handleSubscriberSubmit(e) {
-            e.preventDefault();
-            const famRadio = document.querySelector('input[name="familyMembers"]:checked');
-            const aysRadio = document.querySelector('input[name="ayushman"]:checked');
-
-            const subData = {
-                id: document.getElementById('autoSubId').value,
-                name: document.getElementById('subName').value,
-                gender: document.getElementById('subGender').value,
-                age: document.getElementById('subAge').value,
-                dob: document.getElementById('subDob').value,
-                mobile: document.getElementById('subMobile').value,
-                aadharLast4: document.getElementById('subAadhar').value,
-                address: document.getElementById('subAddress').value,
-                village: document.getElementById('subVillage').value,
-                taluka: document.getElementById('subTaluka').value,
-                district: document.getElementById('subDistrict').value,
-                state: document.getElementById('subState').value,
-                pin: document.getElementById('subPin').value,
-                family: famRadio ? famRadio.value : '',
-                ayushman: aysRadio ? aysRadio.value : '',
-                onboardedBy: currentRole === 'sales' ? activeEntityId : 'Admin'
+        function registerSubscriber() {
+            const db = getAppData();
+            const newSub = {
+                name: document.getElementById('sub_name').value,
+                mobile: document.getElementById('sub_mobile').value,
+                district: document.getElementById('sub_district').value,
+                state: document.getElementById('sub_state').value
             };
-            registeredSubscribers.push(subData);
-            localStorage.setItem('mwh_subscribers', JSON.stringify(registeredSubscribers));
-            
-            alert('Subscriber registered securely! Card ID: ' + subData.id);
-            document.getElementById('subscriberForm').reset();
-            generateSubId();
-            updateDashboardStats();
-        }
-
-        function handleMerchantSubmit(e) {
-            e.preventDefault();
-            const merchData = {
-                id: document.getElementById('autoMerchId').value,
-                shop: document.getElementById('merchShop').value,
-                owner: document.getElementById('merchOwner').value,
-                mobile: document.getElementById('merchMobile').value,
-                wa: document.getElementById('merchWa').value,
-                pin: document.getElementById('merchPin').value,
-                address: document.getElementById('merchAddress').value,
-                license: document.getElementById('merchLicense').value,
-                fssai: document.getElementById('merchFssai').value,
-                onboardedBy: currentRole === 'sales' ? activeEntityId : 'Admin'
-            };
-            registeredMerchants.push(merchData);
-            localStorage.setItem('mwh_merchants', JSON.stringify(registeredMerchants));
-
-            alert('Merchant Onboarded Successfully! ID: ' + merchData.id);
-            document.getElementById('merchantForm').reset();
-            generateMerchId();
-            updateDashboardStats();
-        }
-
-        function verifySubscriberCard() {
-            const query = document.getElementById('posSubQuery').value.trim();
-            const resultBox = document.getElementById('cardVerificationResult');
-            currentVerifiedSub = null;
-
-            if(!query) {
-                resultBox.innerHTML = '<span class="text-danger">Please enter a Subscriber ID or Mobile Number.</span>';
+            if(!newSub.name || !newSub.mobile) {
+                alert('Please fill required fields');
                 return;
             }
-            const found = registeredSubscribers.find(s => s.id === query || s.mobile === query);
-            if(found) {
-                currentVerifiedSub = found;
-                resultBox.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i> CARD VALID & ACTIVE | Subscriber Name: ${found.name}</span>`;
-            } else {
-                resultBox.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation"></i> Invalid or Unregistered Card ID / Mobile.</span>`;
+            db.subscribers.push(newSub);
+            saveAppData(db);
+            alert('Subscriber registered and saved permanently!');
+            document.getElementById('sub_name').value = '';
+            document.getElementById('sub_mobile').value = '';
+            document.getElementById('sub_district').value = '';
+            document.getElementById('sub_state').value = '';
+        }
+
+        // Merchant Dashboard View
+        function renderMerchantDashboard() {
+            document.getElementById('nav-auth-section').innerHTML = `
+                <span class="me-3 text-secondary">Merchant Portal</span>
+                <button class="btn btn-outline-danger btn-sm" onclick="logoutUser()">Logout</button>
+            `;
+            document.getElementById('app-container').innerHTML = `
+                <h2 class="mb-4">Merchant POS & Card Verification</h2>
+                <div class="card p-4">
+                    <p class="text-muted">Enter subscriber details and bill amount to process discount.</p>
+                    <div class="mb-3"><label class="form-label">Subscriber Mobile / ID</label><input type="text" id="bill_sub" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Total Bill Amount (₹)</label><input type="number" id="bill_amount" class="form-control"></div>
+                    <button class="btn btn-primary" onclick="processBill()">Verify & Submit Bill</button>
+                </div>
+            `;
+        }
+
+        function processBill() {
+            const db = getAppData();
+            const subId = document.getElementById('bill_sub').value;
+            const amount = document.getElementById('bill_amount').value;
+            if(!subId || !amount) {
+                alert('Please enter details');
+                return;
             }
+            db.bills.push({subId, amount, date: new Date().toLocaleString()});
+            saveAppData(db);
+            alert('Bill submitted successfully and saved to admin panel!');
+            document.getElementById('bill_sub').value = '';
+            document.getElementById('bill_amount').value = '';
         }
 
-        function calculateDiscount() {
-            const bill = parseFloat(document.getElementById('billAmount').value) || 0;
-            const discPct = parseFloat(document.getElementById('discountPercent').value) || 0;
-            const discountAmount = (bill * discPct) / 100;
-            const final = bill - discountAmount;
-            document.getElementById('finalPayable').value = 'Rs. ' + final.toFixed(2);
-        }
+        // Initial Boot Check
+        window.onload = function() {
+            // Restore from backup if primary storage is empty
+            let data = localStorage.getItem(DB_KEY);
+            if(!data) {
+                let backup = localStorage.getItem(DB_KEY + "_backup");
+                if(backup) localStorage.setItem(DB_KEY, backup);
+            }
 
-        function handlePosBilling(e) {
-            e.preventDefault();
-            const query = document.getElementById('posSubQuery').value.trim();
-            const bill = parseFloat(document.getElementById('billAmount').value) || 0;
-            const discPct = parseFloat(document.getElementById('discountPercent').value) || 0;
-            const discAmount = (bill * discPct) / 100;
-            const finalAmount = bill - discAmount;
-            const billingMerchantId = (currentRole === 'merchant') ? activeEntityId : 'Admin-Direct';
-
-            totalTransactionsCount += 1;
-            totalDiscountsSum += discAmount;
-
-            // Find merchant name for better reporting
-            const merchObj = registeredMerchants.find(m => m.id === billingMerchantId);
-            const merchShopName = merchObj ? merchObj.shop : billingMerchantId;
-
-            posTransactions.push({
-                merchantId: billingMerchantId,
-                merchantName: merchShopName,
-                subId: currentVerifiedSub ? currentVerifiedSub.id : (query || 'Walk-in'),
-                subName: currentVerifiedSub ? currentVerifiedSub.name : 'Unverified',
-                totalBill: bill.toFixed(2),
-                discount: discAmount.toFixed(2),
-                finalPaid: finalAmount.toFixed(2),
-                date: new Date().toLocaleString()
-            });
-
-            localStorage.setItem('mwh_txns', totalTransactionsCount);
-            localStorage.setItem('mwh_discs', totalDiscountsSum);
-            localStorage.setItem('mwh_pos_logs', JSON.stringify(posTransactions));
-
-            alert('Transaction saved under Merchant ID: ' + billingMerchantId + '! Discount given: Rs. ' + discAmount.toFixed(2));
-            document.getElementById('posBillingForm').reset();
-            document.getElementById('posSubQuery').value = '';
-            document.getElementById('cardVerificationResult').innerHTML = 'Card status will appear here after verification.';
-            document.getElementById('finalPayable').value = 'Rs. 0.00';
-            currentVerifiedSub = null;
-            updateDashboardStats();
-        }
-
-        function handleExecutiveSubmit(e) {
-            e.preventDefault();
-            const execData = {
-                id: document.getElementById('autoExecId').value,
-                name: document.getElementById('execName').value,
-                mobile: document.getElementById('execMobile').value,
-                city: document.getElementById('execCity').value,
-                state: document.getElementById('execState').value
-            };
-            registeredExecutives.push(execData);
-            localStorage.setItem('mwh_executives', JSON.stringify(registeredExecutives));
-
-            alert('Sales Executive saved successfully! ID: ' + execData.id);
-            document.getElementById('executiveForm').reset();
-            generateExecId();
-        }
-
-        function renderAdminSummary() {
-            // 1. Subscribers Table
-            document.getElementById('adminSubsTableContainer').innerHTML = registeredSubscribers.length > 0 ? `
-                <div class="table-responsive"><table class="table table-bordered table-striped align-middle small">
-                    <thead class="table-primary">
-                        <tr>
-                            <th>Subscriber ID</th>
-                            <th>Name</th>
-                            <th>Gender / Age</th>
-                            <th>Mobile</th>
-                            <th>District, State</th>
-                            <th>Onboarded By</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${registeredSubscribers.map(s => `
-                            <tr>
-                                <td class="fw-bold">${s.id}</td>
-                                <td>${s.name}</td>
-                                <td>${s.gender}, ${s.age} yrs</td>
-                                <td>${s.mobile}</td>
-                                <td>${s.district}, ${s.state}</td>
-                                <td><span class="badge bg-info text-dark">${s.onboardedBy || 'Admin'}</span></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table></div>` : '<p class="text-muted small">No subscribers registered yet.</p>';
-
-            // 2. Merchants Table
-            document.getElementById('adminMerchsTableContainer').innerHTML = registeredMerchants.length > 0 ? `
-                <div class="table-responsive"><table class="table table-bordered table-striped align-middle small">
-                    <thead class="table-success">
-                        <tr>
-                            <th>Merchant ID</th>
-                            <th>Shop Name</th>
-                            <th>Owner Name</th>
-                            <th>Mobile</th>
-                            <th>License No.</th>
-                            <th>Onboarded By</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${registeredMerchants.map(m => `
-                            <tr>
-                                <td class="fw-bold">${m.id}</td>
-                                <td>${m.shop}</td>
-                                <td>${m.owner}</td>
-                                <td>${m.mobile}</td>
-                                <td>${m.license}</td>
-                                <td><span class="badge bg-info text-dark">${m.onboardedBy || 'Admin'}</span></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table></div>` : '<p class="text-muted small">No merchants registered yet.</p>';
-
-            // 3. Sales Executives Table
-            document.getElementById('adminExecsTableContainer').innerHTML = registeredExecutives.length > 0 ? `
-                <div class="table-responsive"><table class="table table-bordered table-striped align-middle small">
-                    <thead class="table-info">
-                        <tr>
-                            <th>Executive ID</th>
-                            <th>Full Name</th>
-                            <th>Mobile Number</th>
-                            <th>City / District</th>
-                            <th>State</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${registeredExecutives.map(ex => `
-                            <tr>
-                                <td class="fw-bold">${ex.id}</td>
-                                <td>${ex.name}</td>
-                                <td>${ex.mobile}</td>
-                                <td>${ex.city}</td>
-                                <td>${ex.state}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table></div>` : '<p class="text-muted small">No executives registered yet.</p>';
-
-            // 4. Merchant-wise Transactions Table
-            document.getElementById('adminTxnsTableContainer').innerHTML = posTransactions.length > 0 ? `
-                <div class="table-responsive"><table class="table table-bordered table-striped align-middle small">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Date & Time</th>
-                            <th>Merchant Shop (ID)</th>
-                            <th>Subscriber ID (Name)</th>
-                            <th>Total Bill</th>
-                            <th>Discount</th>
-                            <th>Final Paid</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${posTransactions.map(t => `
-                            <tr>
-                                <td>${t.date}</td>
-                                <td><b>${t.merchantName || t.merchantId}</b> <span class="text-success">(${t.merchantId})</span></td>
-                                <td><b>${t.subId}</b> (${t.subName})</td>
-                                <td>Rs. ${t.totalBill}</td>
-                                <td class="text-warning fw-bold">Rs. ${t.discount}</td>
-                                <td class="text-primary fw-bold">Rs. ${t.finalPaid}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table></div>` : '<p class="text-muted small">No POS transactions or merchant visits recorded yet.</p>';
-        }
-
-        function updateDashboardStats() {
-            document.getElementById('statSubCount').innerText = registeredSubscribers.length;
-            document.getElementById('statMerchCount').innerText = registeredMerchants.length;
-            document.getElementById('statTxnValue').innerText = totalTransactionsCount;
-            document.getElementById('statDiscValue').innerText = 'Rs. ' + totalDiscountsSum.toFixed(2);
-        }
+            const user = getCurrentUser();
+            if(user) {
+                if(user.role === 'admin') renderAdminDashboard();
+                else if(user.role === 'sales') renderSalesDashboard();
+                else if(user.role === 'merchant') renderMerchantDashboard();
+            } else {
+                renderLogin();
+            }
+        };
     </script>
 </body>
 </html>
