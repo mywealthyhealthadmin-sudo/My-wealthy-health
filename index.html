@@ -127,7 +127,7 @@
                             <div id="cred-fields">
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">User ID / Username</label>
-                                    <input type="text" id="login-id" class="form-control" placeholder="e.g. admin or MWH-EXC-1001">
+                                    <input type="text" id="login-id" class="form-control" placeholder="e.g. MWH-EXC-1001 or MER-12345">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">Password</label>
@@ -158,11 +158,11 @@
             }
 
             if (role === 'admin') {
-                if ((id === 'admin' && pass === 'admin123') || pass === 'admin123') {
+                if (pass === 'Password00293') {
                     setCurrentUser({ role: 'admin', name: 'Master Admin' });
                     renderAdminDashboard();
                 } else {
-                    alert('Galat Admin Password! (Default: admin123)');
+                    alert('Galat Admin Password! (Password: Password00293)');
                 }
             } else if (role === 'sales') {
                 if (!id || !pass) { alert("Sales ID aur Password dalein!"); return; }
@@ -172,7 +172,7 @@
                     setCurrentUser({ role: 'sales', id: salesUser['Sales ID'], name: salesUser['Full Name'] });
                     renderSalesDashboard();
                 } else {
-                    alert("Invalid Sales ID ya Password! Pehle Admin panel se Sales Executive banayein.");
+                    alert("Invalid Sales ID ya Password!");
                 }
             } else if (role === 'merchant') {
                 if (!id) { alert("Merchant ID dalein!"); return; }
@@ -204,6 +204,7 @@
 
                 <ul class="nav nav-tabs mb-3" id="adminTabs">
                     <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-subs">Subscribers (${db.subscribers.length})</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-sub">+ Add Subscriber</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-sales">Sales Team (${db.sales.length})</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-add-sales">+ Add Sales Executive</a></li>
                     <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-merch">Merchants (${db.merchants.length})</a></li>
@@ -212,7 +213,7 @@
                 </ul>
 
                 <div class="tab-content">
-                    <!-- SUBSCRIBERS TAB -->
+                    <!-- SUBSCRIBERS TAB (Admin Only) -->
                     <div class="tab-pane fade show active" id="tab-subs">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover align-middle">
@@ -231,7 +232,7 @@
                                             <td>${String(s['Card Start Date'] || '').slice(0,10)}</td>
                                             <td>${String(s['Card End Date'] || '').slice(0,10)}</td>
                                             <td><span class="badge ${st === 'Active' ? 'bg-success' : 'bg-danger'}">${st}</span></td>
-                                            <td>${s['Sales Executive ID'] || '-'}</td>
+                                            <td>${s['Sales Executive ID'] || 'Admin'}</td>
                                         </tr>`;
                                     }).join('') || '<tr><td colspan="9" class="text-center">No subscribers found.</td></tr>'}
                                 </tbody>
@@ -239,7 +240,37 @@
                         </div>
                     </div>
 
-                    <!-- SALES TEAM LIST TAB -->
+                    <!-- ADMIN ADD SUBSCRIBER -->
+                    <div class="tab-pane fade" id="tab-add-sub">
+                        <div class="card p-4">
+                            <h5 class="mb-3 fw-bold" style="color:#006a60;">Admin: Register New Subscriber</h5>
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="adm_s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
+                                <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="adm_s_start" class="form-control" value="${new Date().toISOString().split('T')[0]}"></div>
+                                <div class="col-md-4"><label class="form-label">Card End Date *</label><input type="date" id="adm_s_end" class="form-control" value="${new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0]}"></div>
+                                
+                                <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="adm_s_name" class="form-control"></div>
+                                <div class="col-md-2"><label class="form-label">Gender</label><select id="adm_s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                                <div class="col-md-2"><label class="form-label">Age</label><input type="number" id="adm_s_age" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Date of Birth</label><input type="date" id="adm_s_dob" class="form-control"></div>
+
+                                <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="adm_s_mob" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Aadhaar Last 4 Digits *</label><input type="text" id="adm_s_aadhaar" maxlength="4" class="form-control" placeholder="XXXX"></div>
+                                <div class="col-md-2"><label class="form-label">Family Members</label><input type="number" id="adm_s_fam" class="form-control" value="1"></div>
+                                <div class="col-md-2"><label class="form-label">Ayushman Card?</label><select id="adm_s_ayush" class="form-select"><option>No</option><option>Yes</option></select></div>
+
+                                <div class="col-md-12"><label class="form-label">Full Address</label><input type="text" id="adm_s_addr" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">Village / City</label><input type="text" id="adm_s_vill" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">Taluka</label><input type="text" id="adm_s_tal" class="form-control"></div>
+                                <div class="col-md-2"><label class="form-label">District *</label><input type="text" id="adm_s_dist" class="form-control"></div>
+                                <div class="col-md-2"><label class="form-label">State *</label><input type="text" id="adm_s_state" class="form-control"></div>
+                                <div class="col-md-2"><label class="form-label">Pin Code *</label><input type="text" id="adm_s_pin" class="form-control"></div>
+                            </div>
+                            <button class="btn btn-teal mt-3 px-4 py-2 fw-bold" onclick="adminSaveSubscriber()">Save Subscriber (Admin)</button>
+                        </div>
+                    </div>
+
+                    <!-- SALES TEAM LIST -->
                     <div class="tab-pane fade" id="tab-sales">
                         <div class="card p-3 table-responsive">
                             <table class="table table-hover align-middle">
@@ -254,25 +285,25 @@
                                         <td><code>${sl['Password'] || ''}</code></td>
                                         <td>${sl['District / Area'] || '-'}</td>
                                         <td><span class="badge bg-success">${sl['Status'] || 'Active'}</span></td>
-                                    </tr>`).join('') || '<tr><td colspan="6" class="text-center">Abhi koi Sales Executive nahi joda gaya hai. "+ Add Sales Executive" tab se jodein.</td></tr>'}
+                                    </tr>`).join('') || '<tr><td colspan="6" class="text-center">No sales executive found.</td></tr>'}
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- ADD SALES EXECUTIVE TAB (AUTO ID) -->
+                    <!-- ADD SALES EXECUTIVE -->
                     <div class="tab-pane fade" id="tab-add-sales">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Register New Sales Executive</h5>
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label class="form-label">Sales Executive ID (Auto-Generated) *</label>
+                                    <label class="form-label">Sales Executive ID (Auto) *</label>
                                     <input type="text" id="sl_id" class="form-control bg-light fw-bold" value="MWH-EXC-${Math.floor(1000 + Math.random() * 9000)}" readonly>
                                 </div>
                                 <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="sl_name" class="form-control" placeholder="Enter full name"></div>
                                 <div class="col-md-4"><label class="form-label">Mobile Number *</label><input type="tel" id="sl_mob" class="form-control" placeholder="10-digit mobile"></div>
                                 <div class="col-md-6"><label class="form-label">Login Password *</label><input type="text" id="sl_pass" class="form-control" placeholder="Set password for login"></div>
-                                <div class="col-md-6"><label class="form-label">Assigned District / Area</label><input type="text" id="sl_area" class="form-control" placeholder="e.g. Pune / Pimpri-Chinchwad"></div>
+                                <div class="col-md-6"><label class="form-label">Assigned District / Area</label><input type="text" id="sl_area" class="form-control" placeholder="e.g. Pune"></div>
                             </div>
                             <button class="btn btn-teal mt-3 px-4 fw-bold" onclick="saveSalesExecutive()">Create Sales Executive</button>
                         </div>
@@ -301,7 +332,7 @@
                         </div>
                     </div>
 
-                    <!-- ADD MERCHANT TAB -->
+                    <!-- ADD MERCHANT -->
                     <div class="tab-pane fade" id="tab-add-merch">
                         <div class="card p-4">
                             <h5 class="mb-3 fw-bold" style="color:#006a60;">Onboard New Merchant</h5>
@@ -328,7 +359,7 @@
                         </div>
                     </div>
 
-                    <!-- BILLING LOGS TAB -->
+                    <!-- BILLING LOGS -->
                     <div class="tab-pane fade" id="tab-bills">
                         <div class="card p-3 table-responsive">
                             <table class="table table-striped">
@@ -353,6 +384,35 @@
             `;
         }
 
+        async function adminSaveSubscriber() {
+            const data = {
+                cardNumber: document.getElementById('adm_s_card').value,
+                startDate: document.getElementById('adm_s_start').value,
+                endDate: document.getElementById('adm_s_end').value,
+                name: document.getElementById('adm_s_name').value,
+                gender: document.getElementById('adm_s_gender').value,
+                age: document.getElementById('adm_s_age').value,
+                dob: document.getElementById('adm_s_dob').value,
+                mobile: document.getElementById('adm_s_mob').value,
+                aadhaar: document.getElementById('adm_s_aadhaar').value,
+                family: document.getElementById('adm_s_fam').value,
+                ayushman: document.getElementById('adm_s_ayush').value,
+                address: document.getElementById('adm_s_addr').value,
+                village: document.getElementById('adm_s_vill').value,
+                taluka: document.getElementById('adm_s_tal').value,
+                district: document.getElementById('adm_s_dist').value,
+                state: document.getElementById('adm_s_state').value,
+                pincode: document.getElementById('adm_s_pin').value,
+                consent: 'Yes',
+                salesId: 'ADMIN'
+            };
+            if (!data.name || !data.mobile) { alert("Name aur Mobile zaroori hai!"); return; }
+            if (await saveToCloud('subscriber', data)) {
+                alert("Subscriber registered successfully by Admin!");
+                renderAdminDashboard();
+            }
+        }
+
         async function saveSalesExecutive() {
             const data = {
                 salesId: document.getElementById('sl_id').value.trim(),
@@ -362,11 +422,11 @@
                 area: document.getElementById('sl_area').value.trim()
             };
             if (!data.salesId || !data.name || !data.mobile || !data.password) {
-                alert("Name, Mobile aur Password bharna zaroori hai!");
+                alert("Sabhi fields bharna zaroori hai!");
                 return;
             }
             if (await saveToCloud('sales', data)) {
-                alert("Sales Executive successfully ban gaya! ID: " + data.salesId);
+                alert("Sales Executive created successfully!");
                 renderAdminDashboard();
             }
         }
@@ -391,7 +451,7 @@
             };
             if (!data.shopName || !data.mobile) { alert("Shop Name aur Mobile zaroori hai!"); return; }
             if (await saveToCloud('merchant', data)) {
-                alert("Merchant successfully save ho gaya!");
+                alert("Merchant saved successfully!");
                 renderAdminDashboard();
             }
         }
@@ -413,7 +473,7 @@
                     <div class="row g-3">
                         <div class="col-md-4"><label class="form-label">Privilege Card Number *</label><input type="text" id="s_card" class="form-control" placeholder="e.g. CARD-1001"></div>
                         <div class="col-md-4"><label class="form-label">Card Start Date *</label><input type="date" id="s_start" class="form-control" value="${today}"></div>
-                        <div class="col-md-4"><label class="form-label">Card End Date (Validity) *</label><input type="date" id="s_end" class="form-control" value="${endDefault}"></div>
+                        <div class="col-md-4"><label class="form-label">Card End Date *</label><input type="date" id="s_end" class="form-control" value="${endDefault}"></div>
                         
                         <div class="col-md-4"><label class="form-label">Full Name *</label><input type="text" id="s_name" class="form-control"></div>
                         <div class="col-md-2"><label class="form-label">Gender</label><select id="s_gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
@@ -467,12 +527,9 @@
                 consent: document.getElementById('s_consent').checked ? 'Yes' : 'No',
                 salesId: user.id
             };
-            if (!data.name || !data.mobile || !data.startDate || !data.endDate) {
-                alert("Name, Mobile, Start Date aur End Date bharna zaroori hai!");
-                return;
-            }
+            if (!data.name || !data.mobile) { alert("Name aur Mobile zaroori hai!"); return; }
             if (await saveToCloud('subscriber', data)) {
-                alert("Subscriber registered & saved!");
+                alert("Subscriber registered successfully!");
                 renderSalesDashboard();
             }
         }
@@ -568,7 +625,7 @@
             window.allMerchants = db.merchants;
 
             document.getElementById('app-container').innerHTML = `
-                <h3 class="mb-3 fw-bold" style="color:#006a60;">Find Partner Merchants</h3>
+                <h3 class="mb-3 fw-bold" style="color:#006a60;">Find Partner Merchants (Directory)</h3>
                 <div class="card p-3 mb-4">
                     <div class="row g-2">
                         <div class="col-md-3"><input type="text" id="f_state" class="form-control" placeholder="Filter by State" onkeyup="filterMerchants()"></div>
@@ -605,6 +662,7 @@
                     <div class="card p-3 h-100">
                         <span class="badge bg-success mb-2 align-self-start">${m['Category']}</span>
                         <h5>${m['Shop Name']}</h5>
+                        <p class="text-muted small mb-1"><b>Owner:</b> ${m['Owner Name']} | <b>Mobile:</b> ${m['Mobile Number']}</p>
                         <p class="text-muted small mb-2">${m['Full Address']}, ${m['City']}, ${m['District']}, ${m['State']} - ${m['Pin Code']}</p>
                         ${m['Google Map Link'] ? `<a href="${m['Google Map Link']}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto"><i class="fas fa-map-marker-alt me-1"></i>Open Google Map Directions</a>` : ''}
                     </div>
