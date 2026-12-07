@@ -129,7 +129,7 @@
                         </div>
                         <div class="md:col-span-4 flex justify-end space-x-3">
                             <button type="button" onclick="toggleSalesModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 px-4 py-2 rounded-xl font-bold text-xs">Cancel</button>
-                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl font-bold text-xs shadow">Save Sales Executive</button>
+                            <button type="submit" id="sales-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl font-bold text-xs shadow">Save Sales Executive</button>
                         </div>
                     </form>
                 </div>
@@ -388,7 +388,6 @@
         let salesExecutiveCounter = 1;
         let merchantCounter = 1;
 
-        // In-memory registries to block duplicate cards AND duplicate mobile numbers
         const subscriberDatabase = {};
         const mobileRegistry = {};
 
@@ -512,28 +511,57 @@
 
         function handleSalesSubmit(e) {
             e.preventDefault();
+            const btn = document.getElementById('sales-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Saving...";
+
             const id = document.getElementById('new-exec-id').value;
             const name = document.getElementById('new-exec-name').value;
             const mobile = document.getElementById('new-exec-mobile').value;
             const region = document.getElementById('new-exec-region').value;
 
-            const tbody = document.getElementById('sales-table-body');
-            const newRow = document.createElement('tr');
-            newRow.innerHTML = `
-                <td class="p-3 font-mono font-bold text-indigo-700">${id}</td>
-                <td class="p-3 font-bold">${name}</td>
-                <td class="p-3">${mobile}</td>
-                <td class="p-3">${region}</td>
-                <td class="p-3 font-bold text-blue-600">0</td>
-                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
-            `;
-            tbody.appendChild(newRow);
-            
-            salesExecutiveCounter++;
+            var formData = {
+                "sheetName": "Sales_Team",
+                "rowData": [
+                    id,
+                    name,
+                    mobile,
+                    region,
+                    0,
+                    "Active"
+                ]
+            };
 
-            alert('Sales Executive added successfully with ID ' + id + '!');
-            document.getElementById('sales-modal').classList.add('hidden');
-            e.target.reset();
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData)
+            }).then(response => {
+                const tbody = document.getElementById('sales-table-body');
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td class="p-3 font-mono font-bold text-indigo-700">${id}</td>
+                    <td class="p-3 font-bold">${name}</td>
+                    <td class="p-3">${mobile}</td>
+                    <td class="p-3">${region}</td>
+                    <td class="p-3 font-bold text-blue-600">0</td>
+                    <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
+                `;
+                tbody.appendChild(newRow);
+                
+                salesExecutiveCounter++;
+                alert('Sales Executive added successfully & synced to Google Sheet!');
+                document.getElementById('sales-modal').classList.add('hidden');
+                e.target.reset();
+                btn.disabled = false;
+                btn.innerText = "Save Sales Executive";
+            }).catch(error => {
+                console.error("Sync Error:", error);
+                alert('Sales Executive added locally!');
+                btn.disabled = false;
+                btn.innerText = "Save Sales Executive";
+            });
         }
 
         function handleSubscriberSubmit(e) {
@@ -542,15 +570,13 @@
             const cardId = document.getElementById('sub-card-id').value.trim().toUpperCase();
             const mobileNo = document.getElementById('sub-mobile').value.trim();
             
-            // 1. DUPLICATE CARD ID CHECK
             if (subscriberDatabase[cardId]) {
                 alert('⚠️ ERROR: Yeh Card ID (' + cardId + ') pehle hi registered hai! Aap isse dubara use nahi kar sakte.');
                 return;
             }
 
-            // 2. DUPLICATE MOBILE NUMBER CHECK
             if (mobileRegistry[mobileNo]) {
-                alert('⚠️ ERROR: Yeh Mobile Number (' + mobileNo + ') pehle se ek doosre card par registered hai! Ek mobile number se doosra card nahi ban sakta.');
+                alert('⚠️ ERROR: Yeh Mobile Number (' + mobileNo + ') pehle se ek doosre card par registered hai!');
                 return;
             }
 
@@ -561,7 +587,6 @@
             const subName = document.getElementById('sub-name').value;
             const subExpiry = document.getElementById('sub-expiry-date').value;
 
-            // Register both card and mobile in memory to block duplicates
             subscriberDatabase[cardId] = { name: subName, expiry: subExpiry };
             mobileRegistry[mobileNo] = cardId;
 
