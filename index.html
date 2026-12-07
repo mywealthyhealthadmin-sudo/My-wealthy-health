@@ -81,15 +81,15 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Subscribers</p>
-                        <h3 id="stat-sub-count" class="text-3xl font-extrabold text-blue-900 mt-2">3 / <span class="text-lg font-medium text-slate-400">2,50,000</span></h3>
+                        <h3 id="stat-sub-count" class="text-3xl font-extrabold text-blue-900 mt-2">0 / <span class="text-lg font-medium text-slate-400">2,50,000</span></h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Merchants</p>
-                        <h3 id="stat-merch-count" class="text-3xl font-extrabold text-blue-900 mt-2">500+ / <span class="text-lg font-medium text-slate-400">2,500</span></h3>
+                        <h3 id="stat-merch-count" class="text-3xl font-extrabold text-blue-900 mt-2">0 / <span class="text-lg font-medium text-slate-400">2,500</span></h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Gross Sales Volume</p>
-                        <h3 id="stat-sales" class="text-3xl font-extrabold text-emerald-700 mt-2">Rs. 1,500</h3>
+                        <h3 id="stat-sales" class="text-3xl font-extrabold text-emerald-700 mt-2">Rs. 0</h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Platform Fees Potential</p>
@@ -113,7 +113,7 @@
                     <form onsubmit="handleSalesSubmit(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Executive ID (Auto) *</label>
-                            <input type="text" id="new-exec-id" readonly class="w-full p-2.5 border rounded-xl bg-slate-100 font-mono uppercase font-bold text-indigo-700" value="EXEC-04">
+                            <input type="text" id="new-exec-id" readonly class="w-full p-2.5 border rounded-xl bg-slate-100 font-mono uppercase font-bold text-indigo-700" value="EXEC-01">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Full Name *</label>
@@ -125,7 +125,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Assigned Region *</label>
-                            <input type="text" id="new-exec-region" required class="w-full p-2.5 border rounded-xl bg-white" placeholder="e.g. Pune Central">
+                            <input type="text" id="new-exec-region" required class="w-full p-2.5 border rounded-xl bg-white" placeholder="e.g. Jalgaon City">
                         </div>
                         <div class="md:col-span-4 flex justify-end space-x-3">
                             <button type="button" onclick="toggleSalesModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 px-4 py-2 rounded-xl font-bold text-xs">Cancel</button>
@@ -147,30 +147,7 @@
                             </tr>
                         </thead>
                         <tbody id="sales-table-body" class="divide-y text-slate-700">
-                            <tr>
-                                <td class="p-3 font-mono font-bold text-indigo-700">EXEC-01</td>
-                                <td class="p-3 font-bold">Rahul Sharma</td>
-                                <td class="p-3">9876543210</td>
-                                <td class="p-3">Lucknow North</td>
-                                <td class="p-3 font-bold text-blue-600">1</td>
-                                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-bold text-indigo-700">EXEC-02</td>
-                                <td class="p-3 font-bold">Pushkar Mahajan</td>
-                                <td class="p-3">9850014123</td>
-                                <td class="p-3">Maharashtra Central</td>
-                                <td class="p-3 font-bold text-blue-600">2</td>
-                                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-bold text-indigo-700">EXEC-03</td>
-                                <td class="p-3 font-bold">Muzammil Sayyad</td>
-                                <td class="p-3">9371939217</td>
-                                <td class="p-3">Jalgaon District</td>
-                                <td class="p-3 font-bold text-blue-600">0</td>
-                                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
-                            </tr>
+                            <!-- Clean & Empty Table (No Fake Data) -->
                         </tbody>
                     </table>
                 </div>
@@ -198,11 +175,11 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">A. Onboarding Sales Executive ID & Name *</label>
-                            <input type="text" id="sub-exec-name" required class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" value="EXEC-01 - Rahul Sharma">
+                            <input type="text" id="sub-exec-name" required class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="e.g. EXEC-01 - Rahul Sharma">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">B. Pre-Printed Card ID / QR Code *</label>
-                            <input type="text" id="sub-card-id" required class="w-full p-3 border border-slate-300 rounded-xl font-mono uppercase bg-slate-50" value="MWH-SUB-00003">
+                            <input type="text" id="sub-card-id" required class="w-full p-3 border border-slate-300 rounded-xl font-mono uppercase bg-slate-50" placeholder="MWH-SUB-00001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">C. Full Name *</label>
@@ -230,7 +207,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">I. Pin Code *</label>
-                            <input type="text" id="sub-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="425001">
+                            <input type="text" id="sub-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" placeholder="425001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">J. Village *</label>
@@ -242,7 +219,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">L. District *</label>
-                            <input type="text" id="sub-district" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" value="Jalgaon">
+                            <input type="text" id="sub-district" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" placeholder="Jalgaon">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">M. State *</label>
@@ -279,7 +256,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Merchant ID (Auto-Generated) *</label>
-                            <input type="text" id="merch-id" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-slate-100 font-mono font-bold text-indigo-700" value="MWH-MER-002">
+                            <input type="text" id="merch-id" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-slate-100 font-mono font-bold text-indigo-700" value="MWH-MER-001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">A. Shop Name *</label>
@@ -319,23 +296,23 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">H. Pincode *</label>
-                            <input type="text" id="merch-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="425001">
+                            <input type="text" id="merch-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" placeholder="425001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">I. Google Map Location URL *</label>
-                            <input type="url" id="merch-map" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono text-xs" value="https://maps.google.com/?q=21.0077,75.5626">
+                            <input type="url" id="merch-map" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono text-xs" placeholder="https://maps.google.com/?q=...">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">J. Shop Photo Upload *</label>
-                            <input type="text" id="merch-photo" class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 text-xs" value="photo_uploaded.jpg">
+                            <input type="text" id="merch-photo" class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 text-xs" placeholder="photo_uploaded.jpg">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">K. Shop Act / Udyam Aadhaar No. *</label>
-                            <input type="text" id="merch-udyam" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="UDYAM-MH-26-0001234">
+                            <input type="text" id="merch-udyam" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" placeholder="UDYAM number">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">L. FSSAI License No. *</label>
-                            <input type="text" id="merch-fssai" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="FSSAI-12345678901234">
+                            <input type="text" id="merch-fssai" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" placeholder="FSSAI number">
                         </div>
                     </div>
                     <button type="submit" id="merch-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition">Register Merchant</button>
@@ -351,25 +328,25 @@
                 <div class="max-w-xl mx-auto space-y-5 bg-slate-50 p-6 rounded-2xl border border-slate-200">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Billing Merchant / Shop Name *</label>
-                        <input type="text" id="pos-merchant-name" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="Enter Merchant / Shop Name" value="MWH-MER-001 - Registered Shop">
+                        <input type="text" id="pos-merchant-name" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="Enter Merchant / Shop Name">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Subscriber Card ID / QR Scan</label>
                         <div class="flex space-x-2">
-                            <input type="text" id="pos-card-input" class="flex-grow p-3 border border-slate-300 rounded-xl bg-white font-mono uppercase font-bold outline-none" value="MWH-SUB-00002" placeholder="Enter Card ID e.g. MWH-SUB-00002">
+                            <input type="text" id="pos-card-input" class="flex-grow p-3 border border-slate-300 rounded-xl bg-white font-mono uppercase font-bold outline-none" placeholder="Enter Card ID e.g. MWH-SUB-00001">
                             <button onclick="verifySubscriberCard()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-bold text-xs shadow transition">Verify Card</button>
                         </div>
                     </div>
                     <div id="pos-card-result" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-3">
                         <div>
                             <p class="text-xs font-bold text-emerald-800">Status: <span class="text-emerald-600 font-extrabold uppercase">VALID 1-YEAR PRIVILEGE CARD (ACTIVE)</span></p>
-                            <p class="text-xs font-bold text-slate-700 mt-1">Subscriber Name: <span class="font-normal text-blue-900 font-extrabold" id="display-sub-name">Ishan Ali</span></p>
-                            <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold" id="display-sub-validity">Valid up to 2027-12-07</span></p>
+                            <p class="text-xs font-bold text-slate-700 mt-1">Subscriber Name: <span class="font-normal text-blue-900 font-extrabold" id="display-sub-name">--</span></p>
+                            <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold" id="display-sub-validity">--</span></p>
                         </div>
                         <div class="border-t border-emerald-200 pt-3 space-y-4">
                             <div>
                                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Total Bill Amount (Rs.)</label>
-                                <input type="number" id="bill-amount" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold" placeholder="1500" value="1500" oninput="calculatePosDiscount()">
+                                <input type="number" id="bill-amount" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold" placeholder="0" oninput="calculatePosDiscount()">
                             </div>
                             
                             <div class="grid grid-cols-2 gap-4">
@@ -379,13 +356,13 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Calculated Discount (Rs.)</label>
-                                    <input type="text" id="discount-amount" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-indigo-50 font-bold text-indigo-800" value="Rs. 300">
+                                    <input type="text" id="discount-amount" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-indigo-50 font-bold text-indigo-800" value="Rs. 0">
                                 </div>
                             </div>
 
                             <div>
                                 <label class="block text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">Net Amount Payable by Subscriber (Rs.)</label>
-                                <input type="text" id="net-amount" readonly class="w-full p-3.5 border border-emerald-300 rounded-xl bg-emerald-100 font-extrabold text-emerald-900" value="Rs. 1,200">
+                                <input type="text" id="net-amount" readonly class="w-full p-3.5 border border-emerald-300 rounded-xl bg-emerald-100 font-extrabold text-emerald-900" value="Rs. 0">
                             </div>
 
                             <button onclick="submitPosTransaction()" id="pos-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow transition text-xs">Submit Bill & Record Transaction</button>
@@ -408,15 +385,10 @@
 
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNOLL7nNIYtEASeaAoeCOhPWzw3wfM0FgBYTAxJ_rkPeYw41sQyHcp7sJjC0oq0k5hxg/exec";
 
-        // Dynamic Counters for Auto-Generation
-        let salesExecutiveCounter = 4; // Starts from EXEC-04
-        let merchantCounter = 2;       // Starts from MWH-MER-002
+        let salesExecutiveCounter = 1; // Starts from EXEC-01
+        let merchantCounter = 1;       // Starts from MWH-MER-001
 
-        const subscriberDatabase = {
-            "MWH-SUB-00001": { name: "Amit Kumar Verma", expiry: "2027-12-06" },
-            "MWH-SUB-00002": { name: "Ishan Ali", expiry: "2027-12-07" },
-            "MWH-SUB-00003": { name: "Rahul Singh", expiry: "2027-12-08" }
-        };
+        const subscriberDatabase = {}; // Starts completely empty
 
         function updateLoginPrompt() {
             const role = document.getElementById('login-role').value;
@@ -479,7 +451,7 @@
                 btnSub.style.display = 'none';
                 btnMerch.style.display = 'none';
                 switchTab('pos');
-                document.getElementById('pos-merchant-name').value = loggedInUserId + ' - Registered Shop';
+                document.getElementById('pos-merchant-name').value = loggedInUserId + ' - Shop';
             } else {
                 btnDashboard.style.display = 'inline-block';
                 btnTeam.style.display = 'inline-block';
@@ -504,6 +476,7 @@
                 actInput.value = today; 
                 calculateExpiry(); 
             }
+            document.getElementById('merch-id').value = "MWH-MER-001";
         });
 
         function calculateExpiry() {
@@ -532,7 +505,6 @@
         function toggleSalesModal() {
             const modal = document.getElementById('sales-modal');
             modal.classList.toggle('hidden');
-            // Auto-generate next sequential Executive ID
             document.getElementById('new-exec-id').value = "EXEC-" + String(salesExecutiveCounter).padStart(2, '0');
         }
 
@@ -555,7 +527,6 @@
             `;
             tbody.appendChild(newRow);
             
-            // Increment counter for next executive
             salesExecutiveCounter++;
 
             alert('Sales Executive added successfully with ID ' + id + '!');
@@ -660,7 +631,6 @@
                 alert('Merchant successfully registered with ID ' + merchId + '!');
                 document.getElementById('merchant-form').reset();
                 
-                // Auto increment merchant ID sequence (e.g. MWH-MER-003, MWH-MER-004...)
                 merchantCounter++;
                 document.getElementById('merch-id').value = "MWH-MER-" + String(merchantCounter).padStart(3, '0');
 
@@ -691,7 +661,7 @@
         }
 
         function calculatePosDiscount() {
-            const bill = parseFloat(document.getElementById('bill-amount').value) || 0;
+            const bill = parseFloat(document.getElementById('bill-amount').value) / 1 || 0;
             const percent = parseFloat(document.getElementById('discount-percent').value) || 0;
             const discount = (bill * percent) / 100;
             const net = bill - discount;
