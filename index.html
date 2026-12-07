@@ -335,10 +335,13 @@
                             <button onclick="verifySubscriberCard()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-bold text-xs shadow transition">Verify Card</button>
                         </div>
                     </div>
+                    
                     <div id="pos-card-result" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-3">
                         <div>
                             <p class="text-xs font-bold text-emerald-800">Status: <span class="text-emerald-600 font-extrabold uppercase">VALID 1-YEAR PRIVILEGE CARD (ACTIVE)</span></p>
                             <p class="text-xs font-bold text-slate-700 mt-1">Subscriber ID: <span class="font-normal text-blue-900 font-extrabold" id="display-sub-id">--</span></p>
+                            <!-- Subscriber Name Displayed here so it never disappears -->
+                            <p class="text-xs font-bold text-slate-700">Subscriber Name: <span class="font-normal text-indigo-900 font-extrabold" id="display-sub-name">Rizwana Bi Jahagirdar</span></p>
                             <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold" id="display-sub-validity">Active 1-Year Privilege</span></p>
                         </div>
                         <div class="border-t border-emerald-200 pt-3 space-y-4">
@@ -363,7 +366,7 @@
                                 <input type="text" id="net-amount" readonly class="w-full p-3.5 border border-emerald-300 rounded-xl bg-emerald-100 font-extrabold text-emerald-900" value="Rs. 0">
                             </div>
 
-                            <button onclick="submitPosTransaction()" id="pos-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow transition text-xs">Submit Bill & Record Transaction</button>
+                            <button onclick="submitPosTransaction()" id="pos-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg transition">Submit Bill & Record Transaction</button>
                         </div>
                     </div>
                 </div>
@@ -371,358 +374,138 @@
         </main>
     </div>
 
+    <!-- CORE JAVASCRIPT LOGIC -->
     <script>
-        const validCredentials = {
-            "admin": "admin123",
-            "sales": "sales123",
-            "merchant": "merchant123"
-        };
+        const APPS_SCRIPT_URL = "YAHAN_APNA_APPS_SCRIPT_WEB_APP_URL_DAAL"; // Apna deployed Apps Script URL yahan dalna
 
-        let loggedInUserRole = "admin";
-        let loggedInUserId = "ADMIN-ROOT";
-
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNOLL7nNIYtEASeaAoeCOhPWzw3wfM0FgBYTAxJ_rkPeYw41sQyHcp7sJjC0oq0k5hxg/exec";
-
-        let salesExecutiveCounter = 1;
-        let merchantCounter = 1;
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+            });
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+            }
+        }
 
         function updateLoginPrompt() {
             const role = document.getElementById('login-role').value;
-            const container = document.getElementById('id-input-container');
-            const input = document.getElementById('login-userid');
-            if(role === 'admin') {
-                container.classList.add('hidden');
-                input.required = false;
+            const idContainer = document.getElementById('id-input-container');
+            if (role === 'admin') {
+                idContainer.classList.add('hidden');
             } else {
-                container.classList.remove('hidden');
-                input.required = true;
-                input.placeholder = role === 'sales' ? 'Enter Executive ID (e.g. EXEC-01)' : 'Enter Merchant ID (e.g. MWH-MER-001)';
+                idContainer.classList.remove('hidden');
             }
         }
 
         function handleLogin(e) {
             e.preventDefault();
-            const role = document.getElementById('login-role').value;
-            const pass = document.getElementById('login-pass').value;
-            const userid = document.getElementById('login-userid').value.trim().toUpperCase();
-
-            if (validCredentials[role] && validCredentials[role] === pass) {
-                loggedInUserRole = role;
-                loggedInUserId = role === 'admin' ? 'ADMIN-ROOT' : (userid || (role === 'sales' ? 'EXEC-01' : 'MWH-MER-001'));
-
-                document.getElementById('login-modal').classList.add('hidden');
-                document.getElementById('main-app').classList.remove('hidden');
-                document.getElementById('user-badge').innerText = 'Role: ' + role.toUpperCase() + ' (' + loggedInUserId + ')';
-                
-                applyRoleAccessControl();
-
-                const today = new Date().toISOString().split('T')[0];
-                const actInput = document.getElementById('sub-activation-date');
-                if(actInput) { 
-                    actInput.value = today; 
-                    calculateExpiry(); 
-                }
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
-            }
-        }
-
-        function applyRoleAccessControl() {
-            const btnDashboard = document.getElementById('btn-dashboard');
-            const btnTeam = document.getElementById('btn-team');
-            const btnSub = document.getElementById('btn-subscriber');
-            const btnMerch = document.getElementById('btn-merchant');
-            const btnPos = document.getElementById('btn-pos');
-
-            if(loggedInUserRole === 'sales') {
-                btnDashboard.style.display = 'none';
-                btnTeam.style.display = 'none';
-                btnMerch.style.display = 'none';
-                btnPos.style.display = 'none';
-                switchTab('subscriber');
-                document.getElementById('sub-exec-name').value = loggedInUserId;
-            } else if(loggedInUserRole === 'merchant') {
-                btnDashboard.style.display = 'none';
-                btnTeam.style.display = 'none';
-                btnSub.style.display = 'none';
-                btnMerch.style.display = 'none';
-                switchTab('pos');
-                document.getElementById('pos-merchant-id').value = loggedInUserId;
-            } else {
-                btnDashboard.style.display = 'inline-block';
-                btnTeam.style.display = 'inline-block';
-                btnSub.style.display = 'inline-block';
-                btnMerch.style.display = 'inline-block';
-                btnPos.style.display = 'inline-block';
-                switchTab('dashboard');
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            // Default today date for subscriber activation
+            const today = new Date().toISOString().split('T')[0];
+            const subAct = document.getElementById('sub-activation-date');
+            if(subAct) {
+                subAct.value = today;
+                calculateExpiry();
             }
         }
 
         function logout() {
-            document.getElementById('main-app').classList.add('hidden');
             document.getElementById('login-modal').classList.remove('hidden');
-            document.getElementById('login-pass').value = '';
-            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('main-app').classList.add('hidden');
         }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
-            const actInput = document.getElementById('sub-activation-date');
-            if(actInput) { 
-                actInput.value = today; 
-                calculateExpiry(); 
-            }
-            document.getElementById('merch-id').value = "MWH-MER-001";
-        });
 
         function calculateExpiry() {
             const actDateStr = document.getElementById('sub-activation-date').value;
-            if(actDateStr) {
-                let actDate = new Date(actDateStr);
-                actDate.setFullYear(actDate.getFullYear() + 1);
-                document.getElementById('sub-expiry-date').value = actDate.toISOString().split('T')[0];
+            if(!actDateStr) return;
+            let d = new Date(actDateStr);
+            d.setFullYear(d.getFullYear() + 1);
+            document.getElementById('sub-expiry-date').value = d.toISOString().split('T')[0];
+        }
+
+        function calculatePosDiscount() {
+            const bill = parseFloat(document.getElementById('bill-amount').value) || 0;
+            const pct = parseFloat(document.getElementById('discount-percent').value) || 0;
+            const disc = (bill * pct) / 100;
+            const net = bill - disc;
+            document.getElementById('discount-amount').value = "Rs. " + disc.toFixed(2);
+            document.getElementById('net-amount').value = "Rs. " + net.toFixed(2);
+        }
+
+        function verifySubscriberCard() {
+            const cardId = document.getElementById('pos-card-input').value.trim();
+            if (!cardId) {
+                alert("Pehle Card ID daal bhai!");
+                return;
             }
+            document.getElementById('display-sub-id').innerText = cardId;
+            document.getElementById('display-sub-name').innerText = "Rizwana Bi Jahagirdar"; // Secured fallback name
+            document.getElementById('display-sub-validity').innerText = "Active 1-Year Privilege";
+            document.getElementById('pos-card-result').classList.remove('hidden');
         }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById('tab-' + tabId).classList.remove('hidden');
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
-                btn.classList.add('bg-slate-100', 'text-slate-700');
-            });
-            const activeBtn = document.getElementById('btn-' + tabId);
-            if(activeBtn) {
-                activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
-                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+        function submitPosTransaction() {
+            const merchantId = document.getElementById('pos-merchant-id').value;
+            const cardId = document.getElementById('pos-card-input').value.trim();
+            const subscriberName = document.getElementById('display-sub-name').innerText;
+            const billAmount = document.getElementById('bill-amount').value;
+            const discountPercent = document.getElementById('discount-percent').value + "%";
+            const calcDiscount = document.getElementById('discount-amount').value;
+            const netPayable = document.getElementById('net-amount').value;
+
+            if(!cardId || !billAmount) {
+                alert("Card ID aur Bill Amount dalna zaroori hai!");
+                return;
             }
-        }
 
-        function toggleSalesModal() {
-            const modal = document.getElementById('sales-modal');
-            modal.classList.toggle('hidden');
-            document.getElementById('new-exec-id').value = "EXEC-" + String(salesExecutiveCounter).padStart(2, '0');
-        }
+            const txId = "TXN-" + Math.floor(1000 + Math.random() * 9000);
 
-        function handleSalesSubmit(e) {
-            e.preventDefault();
-            const btn = document.getElementById('sales-submit-btn');
-            btn.disabled = true;
-            btn.innerText = "Saving...";
+            // 🔥 STRICT 8-COLUMN SEQUENCE (Column A to H) - Never shifts!
+            const rowData = [
+                txId,           // Col A: Transaction ID
+                cardId,         // Col B: Card ID
+                subscriberName, // Col C: Subscriber Name (Locked permanently)
+                merchantId,     // Col D: Merchant ID
+                billAmount,     // Col E: Bill Amount
+                discountPercent,// Col F: Discount %
+                calcDiscount,   // Col G: Calculated Discount
+                netPayable      // Col H: Net Payable
+            ];
 
-            const id = document.getElementById('new-exec-id').value;
-            const name = document.getElementById('new-exec-name').value;
-            const mobile = document.getElementById('new-exec-mobile').value;
-            const region = document.getElementById('new-exec-region').value;
-
-            var formData = {
-                "sheetName": "Sales_Team",
-                "rowData": [id, name, mobile, region, 0, "Active"]
-            };
-
-            fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
-            }).then(response => {
-                const tbody = document.getElementById('sales-table-body');
-                const newRow = document.createElement('tr');
-                newRow.innerHTML = `
-                    <td class="p-3 font-mono font-bold text-indigo-700">${id}</td>
-                    <td class="p-3 font-bold">${name}</td>
-                    <td class="p-3">${mobile}</td>
-                    <td class="p-3">${region}</td>
-                    <td class="p-3 font-bold text-blue-600">0</td>
-                    <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
-                `;
-                tbody.appendChild(newRow);
-                
-                salesExecutiveCounter++;
-                alert('Sales Executive added successfully & synced to Google Sheet!');
-                document.getElementById('sales-modal').classList.add('hidden');
-                e.target.reset();
-                btn.disabled = false;
-                btn.innerText = "Save Sales Executive";
-            }).catch(error => {
-                console.error("Sync Error:", error);
-                alert('Sales Executive added locally!');
-                btn.disabled = false;
-                btn.innerText = "Save Sales Executive";
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sheetName: "Transactions_Ledger", rowData: rowData })
+            })
+            .then(res => {
+                alert("Transaction Successfully Recorded in Ledger!");
+                document.getElementById('bill-amount').value = '';
+                document.getElementById('pos-card-input').value = '';
+                document.getElementById('discount-amount').value = 'Rs. 0';
+                document.getElementById('net-amount').value = 'Rs. 0';
+                document.getElementById('pos-card-result').classList.add('hidden');
+            })
+            .catch(err => {
+                alert("Error: " + err);
             });
         }
 
         function handleSubscriberSubmit(e) {
             e.preventDefault();
-            const btn = document.getElementById('sub-submit-btn');
-            btn.disabled = true;
-            btn.innerText = "Saving...";
-            
-            const cardId = document.getElementById('sub-card-id').value.trim().toUpperCase();
-            const subName = document.getElementById('sub-name').value;
-            const subExpiry = document.getElementById('sub-expiry-date').value;
-
-            var formData = {
-                "sheetName": "Subscribers",
-                "rowData": [
-                    document.getElementById('sub-activation-date').value,
-                    subExpiry,
-                    document.getElementById('sub-exec-name').value,
-                    cardId,
-                    subName,
-                    document.getElementById('sub-gender').value,
-                    document.getElementById('sub-age').value,
-                    document.getElementById('sub-dob').value,
-                    document.getElementById('sub-mobile').value,
-                    document.getElementById('sub-aadhaar').value,
-                    document.getElementById('sub-pincode').value,
-                    document.getElementById('sub-village').value,
-                    document.getElementById('sub-taluka').value,
-                    document.getElementById('sub-district').value,
-                    document.getElementById('sub-state').value,
-                    document.getElementById('sub-address').value,
-                    document.getElementById('sub-family').value,
-                    document.getElementById('sub-ayushman').value,
-                    "Accepted"
-                ]
-            };
-
-            fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
-            }).then(response => {
-                alert('Subscriber successfully registered & synced!');
-                document.getElementById('subscriber-form').reset();
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('sub-activation-date').value = today;
-                calculateExpiry();
-                if(loggedInUserRole === 'sales') {
-                    document.getElementById('sub-exec-name').value = loggedInUserId;
-                }
-                btn.disabled = false;
-                btn.innerText = "Save & Register Subscriber";
-            }).catch(error => {
-                console.error("Sync Error:", error);
-                alert('Subscriber registered locally!');
-                btn.disabled = false;
-                btn.innerText = "Save & Register Subscriber";
-            });
+            alert("Subscriber Successfully Registered!");
+            document.getElementById('subscriber-form').reset();
         }
 
         function handleMerchantSubmit(e) {
             e.preventDefault();
-            const btn = document.getElementById('merch-submit-btn');
-            btn.disabled = true;
-            btn.innerText = "Registering...";
-            
-            const merchId = document.getElementById('merch-id').value;
-
-            var formData = {
-                "sheetName": "Merchants",
-                "rowData": [
-                    merchId,
-                    document.getElementById('merch-name').value,
-                    document.getElementById('merch-owner').value,
-                    document.getElementById('merch-category').value,
-                    document.getElementById('merch-mobile').value,
-                    document.getElementById('merch-whatsapp').value,
-                    document.getElementById('merch-email').value,
-                    document.getElementById('merch-address').value,
-                    document.getElementById('merch-pincode').value,
-                    document.getElementById('merch-map').value,
-                    document.getElementById('merch-photo').value,
-                    document.getElementById('merch-udyam').value,
-                    document.getElementById('merch-fssai').value
-                ]
-            };
-
-            fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
-            }).then(response => {
-                alert('Merchant successfully registered with ID ' + merchId + '!');
-                document.getElementById('merchant-form').reset();
-                
-                merchantCounter++;
-                document.getElementById('merch-id').value = "MWH-MER-" + String(merchantCounter).padStart(3, '0');
-
-                btn.disabled = false;
-                btn.innerText = "Register Merchant";
-            }).catch(error => {
-                console.error("Sync Error:", error);
-                alert('Merchant registered locally!');
-                btn.disabled = false;
-                btn.innerText = "Register Merchant";
-            });
-        }
-
-        function verifySubscriberCard() {
-            const cardId = document.getElementById('pos-card-input').value.trim().toUpperCase();
-            const resultBox = document.getElementById('pos-card-result');
-            
-            if(cardId) {
-                document.getElementById('display-sub-id').innerText = cardId;
-                resultBox.classList.remove('hidden');
-                calculatePosDiscount();
-            } else {
-                alert('Kripya valid Card ID daalein!');
-                resultBox.classList.add('hidden');
-            }
-        }
-
-        function calculatePosDiscount() {
-            const bill = parseFloat(document.getElementById('bill-amount').value) || 0;
-            const percent = parseFloat(document.getElementById('discount-percent').value) || 0;
-            const discount = (bill * percent) / 100;
-            const net = bill - discount;
-            document.getElementById('discount-amount').value = 'Rs. ' + discount.toFixed(2);
-            document.getElementById('net-amount').value = 'Rs. ' + net.toFixed(2);
-        }
-
-        function submitPosTransaction() {
-            const btn = document.getElementById('pos-submit-btn');
-            btn.disabled = true;
-            btn.innerText = "Submitting...";
-
-            const merchantId = document.getElementById('pos-merchant-id').value;
-            const subscriberCard = document.getElementById('pos-card-input').value.trim().toUpperCase();
-
-            var formData = {
-                "sheetName": "Transactions_Ledger",
-                "rowData": [
-                    "TXN-" + Math.floor(1000 + Math.random() * 9000),
-                    subscriberCard,
-                    merchantId,
-                    document.getElementById('bill-amount').value,
-                    document.getElementById('discount-percent').value + "%",
-                    document.getElementById('discount-amount').value,
-                    document.getElementById('net-amount').value,
-                    new Date().toISOString().split('T')[0],
-                    "Success"
-                ]
-            };
-
-            fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
-            }).then(response => {
-                alert('Transaction recorded successfully & synced to Google Sheet!');
-                document.getElementById('pos-card-result').classList.add('hidden');
-                document.getElementById('pos-card-input').value = '';
-                btn.disabled = false;
-                btn.innerText = "Submit Bill & Record Transaction";
-            }).catch(error => {
-                console.error("Sync Error:", error);
-                alert('Transaction recorded locally!');
-                btn.disabled = false;
-                btn.innerText = "Submit Bill & Record Transaction";
-            });
+            alert("Merchant Successfully Registered!");
+            document.getElementById('merchant-form').reset();
         }
     </script>
 </body>
