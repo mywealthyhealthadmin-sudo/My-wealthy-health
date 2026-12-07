@@ -20,11 +20,16 @@
             <form onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Select Role / User Type</label>
-                    <select id="login-role" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                    <select id="login-role" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm" onchange="updateLoginPrompt()">
                         <option value="admin">Super Admin (Full Corporate Access)</option>
                         <option value="sales">Sales Executive (Field Onboarding)</option>
                         <option value="merchant">Merchant (Card Verify & POS Billing)</option>
                     </select>
+                </div>
+
+                <div id="id-input-container" class="hidden">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Enter Your Unique ID / Code</label>
+                    <input type="text" id="login-userid" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm uppercase" placeholder="e.g. EXEC-01 or MWH-MER-002">
                 </div>
 
                 <div>
@@ -37,7 +42,7 @@
                 </button>
             </form>
             <div id="login-error" class="hidden mt-3 text-center text-xs font-bold text-red-600">
-                Invalid Password! Please enter correct password for the selected role.
+                Invalid Login Details! Please check your ID and password.
             </div>
         </div>
     </div>
@@ -60,7 +65,7 @@
             </div>
         </header>
 
-        <nav class="bg-white border-b shadow-sm">
+        <nav id="navbar-container" class="bg-white border-b shadow-sm">
             <div class="max-w-7xl mx-auto px-6 flex space-x-2 overflow-x-auto py-3">
                 <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-xl shadow transition">Executive Dashboard</button>
                 <button onclick="switchTab('team')" id="btn-team" class="tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Sales Team Manager</button>
@@ -80,15 +85,15 @@
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Merchants</p>
-                        <h3 id="stat-merch-count" class="text-3xl font-extrabold text-blue-900 mt-2">1 / <span class="text-lg font-medium text-slate-400">2,500</span></h3>
+                        <h3 id="stat-merch-count" class="text-3xl font-extrabold text-blue-900 mt-2">500+ / <span class="text-lg font-medium text-slate-400">2,500</span></h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Gross Sales Volume</p>
                         <h3 id="stat-sales" class="text-3xl font-extrabold text-emerald-700 mt-2">Rs. 1,500</h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Discounts Given</p>
-                        <h3 id="stat-discount" class="text-3xl font-extrabold text-indigo-700 mt-2">Rs. 300</h3>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Platform Fees Potential</p>
+                        <h3 id="stat-discount" class="text-3xl font-extrabold text-indigo-700 mt-2">Active Tracking</h3>
                     </div>
                 </div>
             </div>
@@ -97,8 +102,8 @@
             <div id="tab-team" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
                 <div class="flex justify-between items-center">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900">Sales Executive Management (100+ Team Tracking)</h2>
-                        <p class="text-xs text-slate-500 mt-1">Add new sales executives and assign regions for subscriber onboarding.</p>
+                        <h2 class="text-xl font-bold text-slate-900">Sales Executive Performance & Salary Tracker</h2>
+                        <p class="text-xs text-slate-500 mt-1">Track individual sales executive registrations for performance-based payout.</p>
                     </div>
                     <button onclick="toggleSalesModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow transition">+ Add New Sales Executive</button>
                 </div>
@@ -137,7 +142,7 @@
                                 <th class="p-3">Full Name</th>
                                 <th class="p-3">Mobile No.</th>
                                 <th class="p-3">Assigned Region</th>
-                                <th class="p-3">Total Registrations</th>
+                                <th class="p-3">Total Subscribers Joined</th>
                                 <th class="p-3">Status</th>
                             </tr>
                         </thead>
@@ -158,8 +163,8 @@
             <!-- TAB 3: SUBSCRIBER ONBOARDING -->
             <div id="tab-subscriber" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
                 <div class="border-b pb-4">
-                    <h2 class="text-xl font-bold text-slate-900">Naya Subscriber Onboarding (1-Year Card Validity)</h2>
-                    <p class="text-xs text-slate-500 mt-1">Membership activation & card validity details are placed prominently at the top.</p>
+                    <h2 class="text-xl font-bold text-slate-900">Subscriber Onboarding (Linked to Sales Executive ID)</h2>
+                    <p class="text-xs text-slate-500 mt-1">Every subscriber registration records which sales executive onboarded them.</p>
                 </div>
                 
                 <form id="subscriber-form" onsubmit="handleSubscriberSubmit(event)" class="space-y-5">
@@ -169,15 +174,15 @@
                             <input type="date" id="sub-activation-date" required class="w-full p-3.5 border border-blue-300 rounded-xl bg-white font-bold text-blue-950 focus:ring-2 focus:ring-blue-600 outline-none" onchange="calculateExpiry()">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1">Card Expiry Date (1 Year Valid - 365 Days) *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1">Card Expiry Date (1 Year Valid) *</label>
                             <input type="date" id="sub-expiry-date" readonly class="w-full p-3.5 border border-emerald-300 rounded-xl bg-emerald-100 font-extrabold text-emerald-900">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">A. Onboarding Sales Executive *</label>
-                            <input type="text" id="sub-exec-name" required class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="Sales Executive Name" value="Rahul Sharma">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">A. Onboarding Sales Executive ID & Name *</label>
+                            <input type="text" id="sub-exec-name" required class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" value="EXEC-01 - Rahul Sharma">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">B. Pre-Printed Card ID / QR Code *</label>
@@ -244,21 +249,21 @@
                             <label class="text-xs font-bold text-slate-700">Q. Subscriber Consent Accepted for Data Privacy & Privilege Terms *</label>
                         </div>
                     </div>
-                    <button type="submit" id="sub-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg transition text-sm">Save & Register Subscriber with 1-Year Validity</button>
+                    <button type="submit" id="sub-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg transition text-sm">Save & Register Subscriber</button>
                 </form>
             </div>
 
             <!-- TAB 4: MERCHANT ONBOARDING -->
             <div id="tab-merchant" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
                 <div class="border-b pb-4">
-                    <h2 class="text-xl font-bold text-slate-900">Naya Merchant Onboarding Portal</h2>
-                    <p class="text-xs text-slate-500 mt-1">Select from all 51 official shop categories.</p>
+                    <h2 class="text-xl font-bold text-slate-900">Naya Merchant Onboarding Portal (500+ Merchants Support)</h2>
+                    <p class="text-xs text-slate-500 mt-1">Register merchants across all 51 shop categories with unique Merchant ID generation.</p>
                 </div>
                 <form id="merchant-form" onsubmit="handleMerchantSubmit(event)" class="space-y-5">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Merchant ID (Auto-Generated) *</label>
-                            <input type="text" id="merch-id" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-slate-100 font-mono font-bold text-indigo-700" value="MWH-MER-002">
+                            <input type="text" id="merch-id" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-slate-100 font-mono font-bold text-indigo-700" value="MWH-MER-001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">A. Shop Name *</label>
@@ -325,9 +330,13 @@
             <div id="tab-pos" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
                 <div class="border-b pb-4">
                     <h2 class="text-xl font-bold text-slate-900">Merchant Card Verification & POS Billing</h2>
-                    <p class="text-xs text-slate-500 mt-1">Verify subscriber ID validity, check 1-year expiry status, and enter custom discount percentage (5% to 60%+).</p>
+                    <p class="text-xs text-slate-500 mt-1">Verify subscriber ID validity, check 1-year expiry status, and enter billing details for platform fee tracking.</p>
                 </div>
                 <div class="max-w-xl mx-auto space-y-5 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Billing Merchant / Shop Name *</label>
+                        <input type="text" id="pos-merchant-name" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="Enter Merchant / Shop Name" value="Shree Ganesh Pathology & Lab">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Subscriber Card ID / QR Scan</label>
                         <div class="flex space-x-2">
@@ -338,7 +347,7 @@
                     <div id="pos-card-result" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-3">
                         <div>
                             <p class="text-xs font-bold text-emerald-800">Status: <span class="text-emerald-600 font-extrabold uppercase">VALID 1-YEAR PRIVILEGE CARD (ACTIVE)</span></p>
-                            <p class="text-xs font-bold text-slate-700 mt-1">Subscriber Name: <span class="font-normal">Amit Kumar Verma</span></p>
+                            <p class="text-xs font-bold text-slate-700 mt-1">Subscriber Name: <span class="font-normal" id="display-sub-name">Amit Kumar Verma</span></p>
                             <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold">Valid up to 06-12-2027</span></p>
                         </div>
                         <div class="border-t border-emerald-200 pt-3 space-y-4">
@@ -378,18 +387,42 @@
             "merchant": "merchant123"
         };
 
+        let loggedInUserRole = "admin";
+        let loggedInUserId = "ADMIN-ROOT";
+
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNOLL7nNIYtEASeaAoeCOhPWzw3wfM0FgBYTAxJ_rkPeYw41sQyHcp7sJjC0oq0k5hxg/exec";
+
+        function updateLoginPrompt() {
+            const role = document.getElementById('login-role').value;
+            const container = document.getElementById('id-input-container');
+            const input = document.getElementById('login-userid');
+            if(role === 'admin') {
+                container.classList.add('hidden');
+                input.required = false;
+            } else {
+                container.classList.remove('hidden');
+                input.required = true;
+                input.placeholder = role === 'sales' ? 'Enter Executive ID (e.g. EXEC-01)' : 'Enter Merchant ID (e.g. MWH-MER-001)';
+            }
+        }
 
         function handleLogin(e) {
             e.preventDefault();
             const role = document.getElementById('login-role').value;
             const pass = document.getElementById('login-pass').value;
+            const userid = document.getElementById('login-userid').value.trim().toUpperCase();
 
             if (validCredentials[role] && validCredentials[role] === pass) {
+                loggedInUserRole = role;
+                loggedInUserId = role === 'admin' ? 'ADMIN-ROOT' : (userid || (role === 'sales' ? 'EXEC-01' : 'MWH-MER-001'));
+
                 document.getElementById('login-modal').classList.add('hidden');
                 document.getElementById('main-app').classList.remove('hidden');
-                document.getElementById('user-badge').innerText = 'Role: ' + document.getElementById('login-role').options[document.getElementById('login-role').selectedIndex].text;
+                document.getElementById('user-badge').innerText = 'Role: ' + role.toUpperCase() + ' (' + loggedInUserId + ')';
                 
+                // Role-based UI restriction
+                applyRoleAccessControl();
+
                 const today = new Date().toISOString().split('T')[0];
                 const actInput = document.getElementById('sub-activation-date');
                 if(actInput) { 
@@ -398,6 +431,40 @@
                 }
             } else {
                 document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function applyRoleAccessControl() {
+            const btnDashboard = document.getElementById('btn-dashboard');
+            const btnTeam = document.getElementById('btn-team');
+            const btnSub = document.getElementById('btn-subscriber');
+            const btnMerch = document.getElementById('btn-merchant');
+            const btnPos = document.getElementById('btn-pos');
+
+            if(loggedInUserRole === 'sales') {
+                // Sales executive sees only Subscriber Onboarding
+                btnDashboard.style.display = 'none';
+                btnTeam.style.display = 'none';
+                btnMerch.style.display = 'none';
+                btnPos.style.display = 'none';
+                switchTab('subscriber');
+                document.getElementById('sub-exec-name').value = loggedInUserId;
+            } else if(loggedInUserRole === 'merchant') {
+                // Merchant sees only POS & Billing
+                btnDashboard.style.display = 'none';
+                btnTeam.style.display = 'none';
+                btnSub.style.display = 'none';
+                btnMerch.style.display = 'none';
+                switchTab('pos');
+                document.getElementById('pos-merchant-name').value = loggedInUserId + ' - Registered Shop';
+            } else {
+                // Admin sees everything
+                btnDashboard.style.display = 'inline-block';
+                btnTeam.style.display = 'inline-block';
+                btnSub.style.display = 'inline-block';
+                btnMerch.style.display = 'inline-block';
+                btnPos.style.display = 'inline-block';
+                switchTab('dashboard');
             }
         }
 
@@ -468,7 +535,6 @@
             e.target.reset();
         }
 
-        // --- SUBSCRIBER ONBOARDING SYNC ---
         function handleSubscriberSubmit(e) {
             e.preventDefault();
             const btn = document.getElementById('sub-submit-btn');
@@ -506,22 +572,24 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('Subscriber successfully registered aur Google Sheet me sync ho gaya!');
+                alert('Subscriber successfully registered & linked to Sales Executive ID!');
                 document.getElementById('subscriber-form').reset();
                 const today = new Date().toISOString().split('T')[0];
                 document.getElementById('sub-activation-date').value = today;
                 calculateExpiry();
+                if(loggedInUserRole === 'sales') {
+                    document.getElementById('sub-exec-name').value = loggedInUserId;
+                }
                 btn.disabled = false;
-                btn.innerText = "Save & Register Subscriber with 1-Year Validity";
+                btn.innerText = "Save & Register Subscriber";
             }).catch(error => {
                 console.error("Sync Error:", error);
                 alert('Subscriber registered locally!');
                 btn.disabled = false;
-                btn.innerText = "Save & Register Subscriber with 1-Year Validity";
+                btn.innerText = "Save & Register Subscriber";
             });
         }
 
-        // --- MERCHANT ONBOARDING SYNC ---
         function handleMerchantSubmit(e) {
             e.preventDefault();
             const btn = document.getElementById('merch-submit-btn');
@@ -553,7 +621,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('Merchant successfully registered aur Google Sheet me sync ho gaya!');
+                alert('Merchant successfully registered with Unique ID!');
                 document.getElementById('merchant-form').reset();
                 btn.disabled = false;
                 btn.innerText = "Register Merchant";
@@ -579,19 +647,22 @@
             document.getElementById('net-amount').value = 'Rs. ' + net.toFixed(2);
         }
 
-        // --- POS TRANSACTIONS LEDGER SYNC ---
         function submitPosTransaction() {
             const btn = document.getElementById('pos-submit-btn');
             btn.disabled = true;
             btn.innerText = "Submitting...";
 
+            const merchantName = document.getElementById('pos-merchant-name').value;
+            const subscriberCard = document.getElementById('pos-card-input').value;
+            const subscriberName = document.getElementById('display-sub-name').innerText;
+
             var formData = {
                 "sheetName": "Transactions_Ledger",
                 "rowData": [
                     "TXN-" + Math.floor(1000 + Math.random() * 9000),
-                    document.getElementById('pos-card-input').value,
-                    "Amit Kumar Verma",
-                    "Shree Ganesh Pathology & Lab",
+                    subscriberCard,
+                    subscriberName,
+                    merchantName,
                     document.getElementById('bill-amount').value,
                     document.getElementById('discount-percent').value + "%",
                     document.getElementById('discount-amount').value,
@@ -607,7 +678,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('POS Transaction recorded aur Transactions Ledger me sync ho gaya!');
+                alert('Transaction recorded successfully! Logged for merchant platform fee calculation.');
                 document.getElementById('pos-card-result').classList.add('hidden');
                 document.getElementById('pos-card-input').value = '';
                 btn.disabled = false;
