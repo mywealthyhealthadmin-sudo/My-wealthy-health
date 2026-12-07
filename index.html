@@ -29,7 +29,7 @@
 
                 <div id="id-input-container" class="hidden">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Enter Your Unique ID / Code</label>
-                    <input type="text" id="login-userid" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm uppercase" placeholder="e.g. EXEC-01 or MWH-MER-002">
+                    <input type="text" id="login-userid" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm uppercase" placeholder="e.g. EXEC-01 or MWH-MER-001">
                 </div>
 
                 <div>
@@ -81,7 +81,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Subscribers</p>
-                        <h3 id="stat-sub-count" class="text-3xl font-extrabold text-blue-900 mt-2">1 / <span class="text-lg font-medium text-slate-400">2,50,000</span></h3>
+                        <h3 id="stat-sub-count" class="text-3xl font-extrabold text-blue-900 mt-2">3 / <span class="text-lg font-medium text-slate-400">2,50,000</span></h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Merchants</p>
@@ -152,6 +152,14 @@
                                 <td class="p-3 font-bold">Rahul Sharma</td>
                                 <td class="p-3">9876543210</td>
                                 <td class="p-3">Lucknow North</td>
+                                <td class="p-3 font-bold text-blue-600">1</td>
+                                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-mono font-bold text-indigo-700">EXEC-02</td>
+                                <td class="p-3 font-bold">Pushkar Mahajan</td>
+                                <td class="p-3">9850014123</td>
+                                <td class="p-3">Maharashtra Central</td>
                                 <td class="p-3 font-bold text-blue-600">2</td>
                                 <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
                             </tr>
@@ -340,15 +348,15 @@
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Subscriber Card ID / QR Scan</label>
                         <div class="flex space-x-2">
-                            <input type="text" id="pos-card-input" class="flex-grow p-3 border border-slate-300 rounded-xl bg-white font-mono uppercase font-bold outline-none" value="MWH-SUB-00001">
+                            <input type="text" id="pos-card-input" class="flex-grow p-3 border border-slate-300 rounded-xl bg-white font-mono uppercase font-bold outline-none" value="MWH-SUB-00002" placeholder="Enter Card ID e.g. MWH-SUB-00002">
                             <button onclick="verifySubscriberCard()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-bold text-xs shadow transition">Verify Card</button>
                         </div>
                     </div>
                     <div id="pos-card-result" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-3">
                         <div>
                             <p class="text-xs font-bold text-emerald-800">Status: <span class="text-emerald-600 font-extrabold uppercase">VALID 1-YEAR PRIVILEGE CARD (ACTIVE)</span></p>
-                            <p class="text-xs font-bold text-slate-700 mt-1">Subscriber Name: <span class="font-normal" id="display-sub-name">Amit Kumar Verma</span></p>
-                            <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold">Valid up to 06-12-2027</span></p>
+                            <p class="text-xs font-bold text-slate-700 mt-1">Subscriber Name: <span class="font-normal text-blue-900 font-extrabold" id="display-sub-name">Ishan Ali</span></p>
+                            <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold" id="display-sub-validity">Valid up to 2027-12-07</span></p>
                         </div>
                         <div class="border-t border-emerald-200 pt-3 space-y-4">
                             <div>
@@ -392,6 +400,13 @@
 
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNOLL7nNIYtEASeaAoeCOhPWzw3wfM0FgBYTAxJ_rkPeYw41sQyHcp7sJjC0oq0k5hxg/exec";
 
+        // Simulated Database of registered subscribers for instant verification
+        const subscriberDatabase = {
+            "MWH-SUB-00001": { name: "Amit Kumar Verma", expiry: "2027-12-06" },
+            "MWH-SUB-00002": { name: "Ishan Ali", expiry: "2027-12-07" },
+            "MWH-SUB-00003": { name: "Rahul Singh", expiry: "2027-12-08" }
+        };
+
         function updateLoginPrompt() {
             const role = document.getElementById('login-role').value;
             const container = document.getElementById('id-input-container');
@@ -420,7 +435,6 @@
                 document.getElementById('main-app').classList.remove('hidden');
                 document.getElementById('user-badge').innerText = 'Role: ' + role.toUpperCase() + ' (' + loggedInUserId + ')';
                 
-                // Role-based UI restriction
                 applyRoleAccessControl();
 
                 const today = new Date().toISOString().split('T')[0];
@@ -442,7 +456,6 @@
             const btnPos = document.getElementById('btn-pos');
 
             if(loggedInUserRole === 'sales') {
-                // Sales executive sees only Subscriber Onboarding
                 btnDashboard.style.display = 'none';
                 btnTeam.style.display = 'none';
                 btnMerch.style.display = 'none';
@@ -450,7 +463,6 @@
                 switchTab('subscriber');
                 document.getElementById('sub-exec-name').value = loggedInUserId;
             } else if(loggedInUserRole === 'merchant') {
-                // Merchant sees only POS & Billing
                 btnDashboard.style.display = 'none';
                 btnTeam.style.display = 'none';
                 btnSub.style.display = 'none';
@@ -458,7 +470,6 @@
                 switchTab('pos');
                 document.getElementById('pos-merchant-name').value = loggedInUserId + ' - Registered Shop';
             } else {
-                // Admin sees everything
                 btnDashboard.style.display = 'inline-block';
                 btnTeam.style.display = 'inline-block';
                 btnSub.style.display = 'inline-block';
@@ -541,14 +552,21 @@
             btn.disabled = true;
             btn.innerText = "Saving...";
             
+            const cardId = document.getElementById('sub-card-id').value.trim().toUpperCase();
+            const subName = document.getElementById('sub-name').value;
+            const subExpiry = document.getElementById('sub-expiry-date').value;
+
+            // Dynamically add to local lookup memory
+            subscriberDatabase[cardId] = { name: subName, expiry: subExpiry };
+
             var formData = {
                 "sheetName": "Subscribers",
                 "rowData": [
                     document.getElementById('sub-activation-date').value,
-                    document.getElementById('sub-expiry-date').value,
+                    subExpiry,
                     document.getElementById('sub-exec-name').value,
-                    document.getElementById('sub-card-id').value,
-                    document.getElementById('sub-name').value,
+                    cardId,
+                    subName,
                     document.getElementById('sub-gender').value,
                     document.getElementById('sub-age').value,
                     document.getElementById('sub-dob').value,
@@ -572,7 +590,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('Subscriber successfully registered & linked to Sales Executive ID!');
+                alert('Subscriber successfully registered & synced!');
                 document.getElementById('subscriber-form').reset();
                 const today = new Date().toISOString().split('T')[0];
                 document.getElementById('sub-activation-date').value = today;
@@ -621,7 +639,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('Merchant successfully registered with Unique ID!');
+                alert('Merchant successfully registered!');
                 document.getElementById('merchant-form').reset();
                 btn.disabled = false;
                 btn.innerText = "Register Merchant";
@@ -634,8 +652,19 @@
         }
 
         function verifySubscriberCard() {
-            document.getElementById('pos-card-result').classList.remove('hidden');
-            calculatePosDiscount();
+            const cardId = document.getElementById('pos-card-input').value.trim().toUpperCase();
+            const resultBox = document.getElementById('pos-card-result');
+            
+            if(subscriberDatabase[cardId]) {
+                const sub = subscriberDatabase[cardId];
+                document.getElementById('display-sub-name').innerText = sub.name;
+                document.getElementById('display-sub-validity').innerText = "Valid up to " + sub.expiry;
+                resultBox.classList.remove('hidden');
+                calculatePosDiscount();
+            } else {
+                alert('Invalid Card ID! Yeh Card ID database me nahi mila. Sahi Card ID enter karein.');
+                resultBox.classList.add('hidden');
+            }
         }
 
         function calculatePosDiscount() {
@@ -653,7 +682,7 @@
             btn.innerText = "Submitting...";
 
             const merchantName = document.getElementById('pos-merchant-name').value;
-            const subscriberCard = document.getElementById('pos-card-input').value;
+            const subscriberCard = document.getElementById('pos-card-input').value.trim().toUpperCase();
             const subscriberName = document.getElementById('display-sub-name').innerText;
 
             var formData = {
@@ -675,10 +704,10 @@
             fetch(GOOGLE_SCRIPT_URL, {
                 method: "POST",
                 mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/log" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('Transaction recorded successfully! Logged for merchant platform fee calculation.');
+                alert('Transaction recorded successfully & logged in Ledger!');
                 document.getElementById('pos-card-result').classList.add('hidden');
                 document.getElementById('pos-card-input').value = '';
                 btn.disabled = false;
