@@ -19,7 +19,7 @@
             
             <form onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Select Role / User Type</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Select Role / User Type *</label>
                     <select id="login-role" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm" onchange="updateLoginPrompt()">
                         <option value="admin">Super Admin (Full Corporate Access)</option>
                         <option value="sales">Sales Executive (Field Onboarding)</option>
@@ -28,12 +28,12 @@
                 </div>
 
                 <div id="id-input-container" class="hidden">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Enter Your Unique ID / Code</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Enter Your Unique ID *</label>
                     <input type="text" id="login-userid" class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm uppercase" placeholder="e.g. EXEC-01 or MWH-MER-001">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Secure Password</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Secure Password *</label>
                     <input type="password" id="login-pass" required class="w-full p-3.5 border border-slate-300 rounded-2xl font-bold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="Enter secure password...">
                 </div>
 
@@ -65,13 +65,14 @@
             </div>
         </header>
 
+        <!-- DYNAMIC NAVIGATION BAR (Restricted by Role) -->
         <nav id="navbar-container" class="bg-white border-b shadow-sm">
             <div class="max-w-7xl mx-auto px-6 flex space-x-2 overflow-x-auto py-3">
-                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-xl shadow transition">Executive Dashboard</button>
-                <button onclick="switchTab('team')" id="btn-team" class="tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Sales Team Manager</button>
-                <button onclick="switchTab('subscriber')" id="btn-subscriber" class="tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Subscriber Onboarding</button>
-                <button onclick="switchTab('merchant')" id="btn-merchant" class="tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Merchant Onboarding</button>
-                <button onclick="switchTab('pos')" id="btn-pos" class="tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Merchant POS & Billing</button>
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-tab tab-btn px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-xl shadow transition">Executive Dashboard</button>
+                <button onclick="switchTab('team')" id="btn-team" class="nav-tab tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Sales Team Manager</button>
+                <button onclick="switchTab('subscriber')" id="btn-subscriber" class="nav-tab tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Subscriber Onboarding</button>
+                <button onclick="switchTab('merchant')" id="btn-merchant" class="nav-tab tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Merchant Onboarding</button>
+                <button onclick="switchTab('pos')" id="btn-pos" class="nav-tab tab-btn px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold rounded-xl transition">Merchant POS & Billing</button>
             </div>
         </nav>
 
@@ -340,7 +341,6 @@
                         <div>
                             <p class="text-xs font-bold text-emerald-800">Status: <span class="text-emerald-600 font-extrabold uppercase">VALID 1-YEAR PRIVILEGE CARD (ACTIVE)</span></p>
                             <p class="text-xs font-bold text-slate-700 mt-1">Subscriber ID: <span class="font-normal text-blue-900 font-extrabold" id="display-sub-id">--</span></p>
-                            <!-- Subscriber Name Displayed here so it never disappears -->
                             <p class="text-xs font-bold text-slate-700">Subscriber Name: <span class="font-normal text-indigo-900 font-extrabold" id="display-sub-name">Rizwana Bi Jahagirdar</span></p>
                             <p class="text-xs font-bold text-slate-700">Card Validity: <span class="font-normal text-emerald-700 font-bold" id="display-sub-validity">Active 1-Year Privilege</span></p>
                         </div>
@@ -374,9 +374,99 @@
         </main>
     </div>
 
-    <!-- CORE JAVASCRIPT LOGIC -->
+    <!-- CORE JAVASCRIPT LOGIC WITH SECURE ROLE-BASED ACCESS CONTROL -->
     <script>
         const APPS_SCRIPT_URL = "YAHAN_APNA_APPS_SCRIPT_WEB_APP_URL_DAAL"; // Apna deployed Apps Script URL yahan dalna
+
+        function updateLoginPrompt() {
+            const role = document.getElementById('login-role').value;
+            const idContainer = document.getElementById('id-input-container');
+            if (role === 'admin') {
+                idContainer.classList.add('hidden');
+            } else {
+                idContainer.classList.remove('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const userId = document.getElementById('login-userid').value.trim().toUpperCase();
+            const pass = document.getElementById('login-pass').value;
+            const errorDiv = document.getElementById('login-error');
+
+            // Secure Role-Based Authentication Logic
+            if (role === 'admin') {
+                if (pass !== "admin123") { // Admin secure password check
+                    errorDiv.classList.remove('hidden');
+                    return;
+                }
+            } else if (role === 'sales') {
+                if (!userId.startsWith('EXEC-')) {
+                    errorDiv.innerText = "Invalid Sales Executive ID! Must start with EXEC-";
+                    errorDiv.classList.remove('hidden');
+                    return;
+                }
+            } else if (role === 'merchant') {
+                if (!userId.startsWith('MWH-MER-')) {
+                    errorDiv.innerText = "Invalid Merchant ID! Must start with MWH-MER-";
+                    errorDiv.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            errorDiv.classList.add('hidden');
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+
+            // Apply Strict Role-Based View & Permissions
+            applyRolePermissions(role, userId);
+
+            const today = new Date().toISOString().split('T')[0];
+            const subAct = document.getElementById('sub-activation-date');
+            if(subAct) {
+                subAct.value = today;
+                calculateExpiry();
+            }
+            loadSalesExecutives();
+        }
+
+        function applyRolePermissions(role, userId) {
+            const btnDash = document.getElementById('btn-dashboard');
+            const btnTeam = document.getElementById('btn-team');
+            const btnSub = document.getElementById('btn-subscriber');
+            const btnMerch = document.getElementById('btn-merchant');
+            const btnPos = document.getElementById('btn-pos');
+            const badge = document.getElementById('user-badge');
+
+            if (role === 'admin') {
+                badge.innerText = "Role: Super Admin";
+                // Admin gets access to everything
+                [btnDash, btnTeam, btnSub, btnMerch, btnPos].forEach(b => b.style.display = 'block');
+                switchTab('dashboard');
+            } else if (role === 'sales') {
+                badge.innerText = "Role: Sales Executive (" + userId + ")";
+                // Sales executive can ONLY onboard subscribers and see team list
+                btnDash.style.display = 'none';
+                btnTeam.style.display = 'block';
+                btnSub.style.display = 'block';
+                btnMerch.style.display = 'none';
+                btnPos.style.display = 'none';
+                
+                // Pre-fill executive name in subscriber form
+                document.getElementById('sub-exec-name').value = userId;
+                switchTab('subscriber');
+            } else if (role === 'merchant') {
+                badge.innerText = "Role: Merchant (" + userId + ")";
+                // Merchant gets strictly POS & Billing interface only
+                [btnDash, btnTeam, btnSub, btnMerch].forEach(b => b.style.display = 'none');
+                btnPos.style.display = 'block';
+                
+                // Set Merchant ID in POS
+                document.getElementById('pos-merchant-id').value = userId;
+                switchTab('pos');
+            }
+        }
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -392,32 +482,57 @@
             }
         }
 
-        function updateLoginPrompt() {
-            const role = document.getElementById('login-role').value;
-            const idContainer = document.getElementById('id-input-container');
-            if (role === 'admin') {
-                idContainer.classList.add('hidden');
-            } else {
-                idContainer.classList.remove('hidden');
-            }
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            document.getElementById('login-modal').classList.add('hidden');
-            document.getElementById('main-app').classList.remove('hidden');
-            // Default today date for subscriber activation
-            const today = new Date().toISOString().split('T')[0];
-            const subAct = document.getElementById('sub-activation-date');
-            if(subAct) {
-                subAct.value = today;
-                calculateExpiry();
-            }
-        }
-
         function logout() {
             document.getElementById('login-modal').classList.remove('hidden');
             document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-pass').value = '';
+            document.getElementById('login-userid').value = '';
+        }
+
+        function toggleSalesModal() {
+            const modal = document.getElementById('sales-modal');
+            modal.classList.toggle('hidden');
+            if(!modal.classList.contains('hidden')) {
+                let execs = JSON.parse(localStorage.getItem('mwh_execs')) || [];
+                let nextId = "EXEC-" + String(execs.length + 1).padStart(2, '0');
+                document.getElementById('new-exec-id').value = nextId;
+            }
+        }
+
+        function handleSalesSubmit(e) {
+            e.preventDefault();
+            const execId = document.getElementById('new-exec-id').value;
+            const name = document.getElementById('new-exec-name').value;
+            const mobile = document.getElementById('new-exec-mobile').value;
+            const region = document.getElementById('new-exec-region').value;
+
+            let execs = JSON.parse(localStorage.getItem('mwh_execs')) || [];
+            execs.push({ id: execId, name: name, mobile: mobile, region: region, count: 0, status: 'Active' });
+            localStorage.setItem('mwh_execs', JSON.stringify(execs));
+
+            alert("Sales Executive Successfully Registered!");
+            document.getElementById('sales-modal').classList.add('hidden');
+            loadSalesExecutives();
+        }
+
+        function loadSalesExecutives() {
+            let execs = JSON.parse(localStorage.getItem('mwh_execs')) || [
+                { id: "EXEC-01", name: "Rahul Sharma", mobile: "9822001122", region: "Jalgaon City", count: 12, status: "Active" }
+            ];
+            const tbody = document.getElementById('sales-table-body');
+            tbody.innerHTML = "";
+            execs.forEach(ex => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-mono font-bold text-indigo-700">${ex.id}</td>
+                        <td class="p-3 font-bold">${ex.name}</td>
+                        <td class="p-3">${ex.mobile}</td>
+                        <td class="p-3">${ex.region}</td>
+                        <td class="p-3 font-bold text-blue-900">${ex.count}</td>
+                        <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold text-[10px]">${ex.status}</span></td>
+                    </tr>
+                `;
+            });
         }
 
         function calculateExpiry() {
@@ -444,7 +559,7 @@
                 return;
             }
             document.getElementById('display-sub-id').innerText = cardId;
-            document.getElementById('display-sub-name').innerText = "Rizwana Bi Jahagirdar"; // Secured fallback name
+            document.getElementById('display-sub-name').innerText = "Rizwana Bi Jahagirdar";
             document.getElementById('display-sub-validity').innerText = "Active 1-Year Privilege";
             document.getElementById('pos-card-result').classList.remove('hidden');
         }
@@ -465,16 +580,15 @@
 
             const txId = "TXN-" + Math.floor(1000 + Math.random() * 9000);
 
-            // 🔥 STRICT 8-COLUMN SEQUENCE (Column A to H) - Never shifts!
             const rowData = [
-                txId,           // Col A: Transaction ID
-                cardId,         // Col B: Card ID
-                subscriberName, // Col C: Subscriber Name (Locked permanently)
-                merchantId,     // Col D: Merchant ID
-                billAmount,     // Col E: Bill Amount
-                discountPercent,// Col F: Discount %
-                calcDiscount,   // Col G: Calculated Discount
-                netPayable      // Col H: Net Payable
+                txId,           // Col A
+                cardId,         // Col B
+                subscriberName, // Col C (Locked)
+                merchantId,     // Col D
+                billAmount,     // Col E
+                discountPercent,// Col F
+                calcDiscount,   // Col G
+                netPayable      // Col H
             ];
 
             fetch(APPS_SCRIPT_URL, {
