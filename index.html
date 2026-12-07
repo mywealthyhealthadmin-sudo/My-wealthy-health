@@ -112,8 +112,8 @@
                     <h3 class="text-sm font-extrabold text-indigo-900">Register New Sales Executive</h3>
                     <form onsubmit="handleSalesSubmit(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Executive ID *</label>
-                            <input type="text" id="new-exec-id" required class="w-full p-2.5 border rounded-xl bg-white font-mono uppercase font-bold" value="EXEC-02">
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Executive ID (Auto) *</label>
+                            <input type="text" id="new-exec-id" readonly class="w-full p-2.5 border rounded-xl bg-slate-100 font-mono uppercase font-bold text-indigo-700" value="EXEC-04">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Full Name *</label>
@@ -125,7 +125,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Assigned Region *</label>
-                            <input type="text" id="new-exec-region" required class="w-full p-2.5 border rounded-xl bg-white" placeholder="e.g. Lucknow South">
+                            <input type="text" id="new-exec-region" required class="w-full p-2.5 border rounded-xl bg-white" placeholder="e.g. Pune Central">
                         </div>
                         <div class="md:col-span-4 flex justify-end space-x-3">
                             <button type="button" onclick="toggleSalesModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 px-4 py-2 rounded-xl font-bold text-xs">Cancel</button>
@@ -161,6 +161,14 @@
                                 <td class="p-3">9850014123</td>
                                 <td class="p-3">Maharashtra Central</td>
                                 <td class="p-3 font-bold text-blue-600">2</td>
+                                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-mono font-bold text-indigo-700">EXEC-03</td>
+                                <td class="p-3 font-bold">Muzammil Sayyad</td>
+                                <td class="p-3">9371939217</td>
+                                <td class="p-3">Jalgaon District</td>
+                                <td class="p-3 font-bold text-blue-600">0</td>
                                 <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
                             </tr>
                         </tbody>
@@ -222,7 +230,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">I. Pin Code *</label>
-                            <input type="text" id="sub-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="226001">
+                            <input type="text" id="sub-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="425001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">J. Village *</label>
@@ -234,11 +242,11 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">L. District *</label>
-                            <input type="text" id="sub-district" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" value="Lucknow">
+                            <input type="text" id="sub-district" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" value="Jalgaon">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">M. State *</label>
-                            <input type="text" id="sub-state" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" value="Uttar Pradesh">
+                            <input type="text" id="sub-state" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" value="Maharashtra">
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">N. Full Address *</label>
@@ -265,13 +273,13 @@
             <div id="tab-merchant" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
                 <div class="border-b pb-4">
                     <h2 class="text-xl font-bold text-slate-900">Naya Merchant Onboarding Portal (500+ Merchants Support)</h2>
-                    <p class="text-xs text-slate-500 mt-1">Register merchants across all 51 shop categories with unique Merchant ID generation.</p>
+                    <p class="text-xs text-slate-500 mt-1">Register merchants across all 51 shop categories with automatic sequential Merchant ID generation.</p>
                 </div>
                 <form id="merchant-form" onsubmit="handleMerchantSubmit(event)" class="space-y-5">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Merchant ID (Auto-Generated) *</label>
-                            <input type="text" id="merch-id" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-slate-100 font-mono font-bold text-indigo-700" value="MWH-MER-001">
+                            <input type="text" id="merch-id" readonly class="w-full p-3 border border-slate-300 rounded-xl bg-slate-100 font-mono font-bold text-indigo-700" value="MWH-MER-002">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">A. Shop Name *</label>
@@ -311,11 +319,11 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">H. Pincode *</label>
-                            <input type="text" id="merch-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="226001">
+                            <input type="text" id="merch-pincode" maxlength="6" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="425001">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">I. Google Map Location URL *</label>
-                            <input type="url" id="merch-map" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono text-xs" value="https://maps.google.com/?q=26.8467,80.9462">
+                            <input type="url" id="merch-map" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono text-xs" value="https://maps.google.com/?q=21.0077,75.5626">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">J. Shop Photo Upload *</label>
@@ -323,7 +331,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">K. Shop Act / Udyam Aadhaar No. *</label>
-                            <input type="text" id="merch-udyam" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="UDYAM-UP-06-0001234">
+                            <input type="text" id="merch-udyam" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-mono" value="UDYAM-MH-26-0001234">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">L. FSSAI License No. *</label>
@@ -343,7 +351,7 @@
                 <div class="max-w-xl mx-auto space-y-5 bg-slate-50 p-6 rounded-2xl border border-slate-200">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Billing Merchant / Shop Name *</label>
-                        <input type="text" id="pos-merchant-name" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="Enter Merchant / Shop Name" value="Shree Ganesh Pathology & Lab">
+                        <input type="text" id="pos-merchant-name" class="w-full p-3 border border-slate-300 rounded-xl bg-white font-bold text-slate-800" placeholder="Enter Merchant / Shop Name" value="MWH-MER-001 - Registered Shop">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Subscriber Card ID / QR Scan</label>
@@ -400,7 +408,10 @@
 
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNOLL7nNIYtEASeaAoeCOhPWzw3wfM0FgBYTAxJ_rkPeYw41sQyHcp7sJjC0oq0k5hxg/exec";
 
-        // Simulated Database of registered subscribers for instant verification
+        // Dynamic Counters for Auto-Generation
+        let salesExecutiveCounter = 4; // Starts from EXEC-04
+        let merchantCounter = 2;       // Starts from MWH-MER-002
+
         const subscriberDatabase = {
             "MWH-SUB-00001": { name: "Amit Kumar Verma", expiry: "2027-12-06" },
             "MWH-SUB-00002": { name: "Ishan Ali", expiry: "2027-12-07" },
@@ -521,6 +532,8 @@
         function toggleSalesModal() {
             const modal = document.getElementById('sales-modal');
             modal.classList.toggle('hidden');
+            // Auto-generate next sequential Executive ID
+            document.getElementById('new-exec-id').value = "EXEC-" + String(salesExecutiveCounter).padStart(2, '0');
         }
 
         function handleSalesSubmit(e) {
@@ -541,7 +554,11 @@
                 <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Active</span></td>
             `;
             tbody.appendChild(newRow);
-            alert('Sales Executive added successfully!');
+            
+            // Increment counter for next executive
+            salesExecutiveCounter++;
+
+            alert('Sales Executive added successfully with ID ' + id + '!');
             document.getElementById('sales-modal').classList.add('hidden');
             e.target.reset();
         }
@@ -556,7 +573,6 @@
             const subName = document.getElementById('sub-name').value;
             const subExpiry = document.getElementById('sub-expiry-date').value;
 
-            // Dynamically add to local lookup memory
             subscriberDatabase[cardId] = { name: subName, expiry: subExpiry };
 
             var formData = {
@@ -614,10 +630,12 @@
             btn.disabled = true;
             btn.innerText = "Registering...";
             
+            const merchId = document.getElementById('merch-id').value;
+
             var formData = {
                 "sheetName": "Merchants",
                 "rowData": [
-                    document.getElementById('merch-id').value,
+                    merchId,
                     document.getElementById('merch-name').value,
                     document.getElementById('merch-owner').value,
                     document.getElementById('merch-category').value,
@@ -639,8 +657,13 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
-                alert('Merchant successfully registered!');
+                alert('Merchant successfully registered with ID ' + merchId + '!');
                 document.getElementById('merchant-form').reset();
+                
+                // Auto increment merchant ID sequence (e.g. MWH-MER-003, MWH-MER-004...)
+                merchantCounter++;
+                document.getElementById('merch-id').value = "MWH-MER-" + String(merchantCounter).padStart(3, '0');
+
                 btn.disabled = false;
                 btn.innerText = "Register Merchant";
             }).catch(error => {
@@ -662,7 +685,7 @@
                 resultBox.classList.remove('hidden');
                 calculatePosDiscount();
             } else {
-                alert('Invalid Card ID! Yeh Card ID database me nahi mila. Sahi Card ID enter karein.');
+                alert('Invalid Card ID! Yeh Card ID database me nahi mila.');
                 resultBox.classList.add('hidden');
             }
         }
@@ -704,7 +727,7 @@
             fetch(GOOGLE_SCRIPT_URL, {
                 method: "POST",
                 mode: "no-cors",
-                headers: { "Content-Type": "application/log" },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             }).then(response => {
                 alert('Transaction recorded successfully & logged in Ledger!');
