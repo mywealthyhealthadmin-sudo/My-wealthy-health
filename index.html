@@ -147,7 +147,7 @@
                             </tr>
                         </thead>
                         <tbody id="sales-table-body" class="divide-y text-slate-700">
-                            <!-- Clean & Empty Table (No Fake Data) -->
+                            <!-- Clean & Empty Table -->
                         </tbody>
                     </table>
                 </div>
@@ -179,7 +179,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">B. Pre-Printed Card ID / QR Code *</label>
-                            <input type="text" id="sub-card-id" required class="w-full p-3 border border-slate-300 rounded-xl font-mono uppercase bg-slate-50" placeholder="MWH-SUB-00001">
+                            <input type="text" id="sub-card-id" required class="w-full p-3 border border-slate-300 rounded-xl font-mono uppercase bg-slate-50" placeholder="Enter Card ID e.g. MWH-SUB-482910">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">C. Full Name *</label>
@@ -219,7 +219,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">L. District *</label>
-                            <input type="text" id="sub-district" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" placeholder="Jalgaon">
+                            <input type="text" id="sub-district" required class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50" value="Jalgaon">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">M. State *</label>
@@ -333,7 +333,7 @@
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Subscriber Card ID / QR Scan</label>
                         <div class="flex space-x-2">
-                            <input type="text" id="pos-card-input" class="flex-grow p-3 border border-slate-300 rounded-xl bg-white font-mono uppercase font-bold outline-none" placeholder="Enter Card ID e.g. MWH-SUB-00001">
+                            <input type="text" id="pos-card-input" class="flex-grow p-3 border border-slate-300 rounded-xl bg-white font-mono uppercase font-bold outline-none" placeholder="Enter Card ID e.g. MWH-SUB-482910">
                             <button onclick="verifySubscriberCard()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-bold text-xs shadow transition">Verify Card</button>
                         </div>
                     </div>
@@ -385,10 +385,12 @@
 
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNOLL7nNIYtEASeaAoeCOhPWzw3wfM0FgBYTAxJ_rkPeYw41sQyHcp7sJjC0oq0k5hxg/exec";
 
-        let salesExecutiveCounter = 1; // Starts from EXEC-01
-        let merchantCounter = 1;       // Starts from MWH-MER-001
+        let salesExecutiveCounter = 1;
+        let merchantCounter = 1;
 
-        const subscriberDatabase = {}; // Starts completely empty
+        // In-memory registries to block duplicate cards AND duplicate mobile numbers
+        const subscriberDatabase = {};
+        const mobileRegistry = {};
 
         function updateLoginPrompt() {
             const role = document.getElementById('login-role').value;
@@ -536,15 +538,32 @@
 
         function handleSubscriberSubmit(e) {
             e.preventDefault();
+            
+            const cardId = document.getElementById('sub-card-id').value.trim().toUpperCase();
+            const mobileNo = document.getElementById('sub-mobile').value.trim();
+            
+            // 1. DUPLICATE CARD ID CHECK
+            if (subscriberDatabase[cardId]) {
+                alert('⚠️ ERROR: Yeh Card ID (' + cardId + ') pehle hi registered hai! Aap isse dubara use nahi kar sakte.');
+                return;
+            }
+
+            // 2. DUPLICATE MOBILE NUMBER CHECK
+            if (mobileRegistry[mobileNo]) {
+                alert('⚠️ ERROR: Yeh Mobile Number (' + mobileNo + ') pehle se ek doosre card par registered hai! Ek mobile number se doosra card nahi ban sakta.');
+                return;
+            }
+
             const btn = document.getElementById('sub-submit-btn');
             btn.disabled = true;
             btn.innerText = "Saving...";
             
-            const cardId = document.getElementById('sub-card-id').value.trim().toUpperCase();
             const subName = document.getElementById('sub-name').value;
             const subExpiry = document.getElementById('sub-expiry-date').value;
 
+            // Register both card and mobile in memory to block duplicates
             subscriberDatabase[cardId] = { name: subName, expiry: subExpiry };
+            mobileRegistry[mobileNo] = cardId;
 
             var formData = {
                 "sheetName": "Subscribers",
@@ -557,7 +576,7 @@
                     document.getElementById('sub-gender').value,
                     document.getElementById('sub-age').value,
                     document.getElementById('sub-dob').value,
-                    document.getElementById('sub-mobile').value,
+                    mobileNo,
                     document.getElementById('sub-aadhaar').value,
                     document.getElementById('sub-pincode').value,
                     document.getElementById('sub-village').value,
@@ -661,7 +680,7 @@
         }
 
         function calculatePosDiscount() {
-            const bill = parseFloat(document.getElementById('bill-amount').value) / 1 || 0;
+            const bill = parseFloat(document.getElementById('bill-amount').value) || 0;
             const percent = parseFloat(document.getElementById('discount-percent').value) || 0;
             const discount = (bill * percent) / 100;
             const net = bill - discount;
