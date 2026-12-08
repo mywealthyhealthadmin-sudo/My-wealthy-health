@@ -374,9 +374,9 @@
         </main>
     </div>
 
-    <!-- CORE JAVASCRIPT LOGIC WITH SECURE ROLE-BASED ACCESS CONTROL -->
+    <!-- CORE JAVASCRIPT LOGIC -->
     <script>
-        const APPS_SCRIPT_URL = "YAHAN_APNA_APPS_SCRIPT_WEB_APP_URL_DAAL"; // Apna deployed Apps Script URL yahan dalna
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_07pdyjAScFVtgZ_iumpTI-qc9I3z4_8Qn4TTyKQnSftMh5TmPoo9ntgtCg4jkgU_tA/exec";
 
         function updateLoginPrompt() {
             const role = document.getElementById('login-role').value;
@@ -395,9 +395,9 @@
             const pass = document.getElementById('login-pass').value;
             const errorDiv = document.getElementById('login-error');
 
-            // Secure Role-Based Authentication Logic
             if (role === 'admin') {
-                if (pass !== "admin123") { // Admin secure password check
+                if (pass !== "admin123") {
+                    errorDiv.innerText = "Invalid Admin Password!";
                     errorDiv.classList.remove('hidden');
                     return;
                 }
@@ -419,7 +419,6 @@
             document.getElementById('login-modal').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
 
-            // Apply Strict Role-Based View & Permissions
             applyRolePermissions(role, userId);
 
             const today = new Date().toISOString().split('T')[0];
@@ -441,28 +440,21 @@
 
             if (role === 'admin') {
                 badge.innerText = "Role: Super Admin";
-                // Admin gets access to everything
                 [btnDash, btnTeam, btnSub, btnMerch, btnPos].forEach(b => b.style.display = 'block');
                 switchTab('dashboard');
             } else if (role === 'sales') {
                 badge.innerText = "Role: Sales Executive (" + userId + ")";
-                // Sales executive can ONLY onboard subscribers and see team list
                 btnDash.style.display = 'none';
                 btnTeam.style.display = 'block';
                 btnSub.style.display = 'block';
                 btnMerch.style.display = 'none';
                 btnPos.style.display = 'none';
-                
-                // Pre-fill executive name in subscriber form
                 document.getElementById('sub-exec-name').value = userId;
                 switchTab('subscriber');
             } else if (role === 'merchant') {
                 badge.innerText = "Role: Merchant (" + userId + ")";
-                // Merchant gets strictly POS & Billing interface only
                 [btnDash, btnTeam, btnSub, btnMerch].forEach(b => b.style.display = 'none');
                 btnPos.style.display = 'block';
-                
-                // Set Merchant ID in POS
                 document.getElementById('pos-merchant-id').value = userId;
                 switchTab('pos');
             }
@@ -581,14 +573,14 @@
             const txId = "TXN-" + Math.floor(1000 + Math.random() * 9000);
 
             const rowData = [
-                txId,           // Col A
-                cardId,         // Col B
-                subscriberName, // Col C (Locked)
-                merchantId,     // Col D
-                billAmount,     // Col E
-                discountPercent,// Col F
-                calcDiscount,   // Col G
-                netPayable      // Col H
+                txId,
+                cardId,
+                subscriberName,
+                merchantId,
+                billAmount,
+                discountPercent,
+                calcDiscount,
+                netPayable
             ];
 
             fetch(APPS_SCRIPT_URL, {
@@ -597,7 +589,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ sheetName: "Transactions_Ledger", rowData: rowData })
             })
-            .then(res => {
+            .then(() => {
                 alert("Transaction Successfully Recorded in Ledger!");
                 document.getElementById('bill-amount').value = '';
                 document.getElementById('pos-card-input').value = '';
@@ -605,21 +597,74 @@
                 document.getElementById('net-amount').value = 'Rs. 0';
                 document.getElementById('pos-card-result').classList.add('hidden');
             })
-            .catch(err => {
-                alert("Error: " + err);
-            });
+            .catch(err => alert("Error: " + err));
         }
 
         function handleSubscriberSubmit(e) {
             e.preventDefault();
-            alert("Subscriber Successfully Registered!");
-            document.getElementById('subscriber-form').reset();
+            const rowData = [
+                document.getElementById('sub-activation-date').value,
+                document.getElementById('sub-expiry-date').value,
+                document.getElementById('sub-exec-name').value,
+                document.getElementById('sub-card-id').value,
+                document.getElementById('sub-name').value,
+                document.getElementById('sub-gender').value,
+                document.getElementById('sub-age').value,
+                document.getElementById('sub-dob').value,
+                document.getElementById('sub-mobile').value,
+                document.getElementById('sub-aadhaar').value,
+                document.getElementById('sub-pincode').value,
+                document.getElementById('sub-village').value,
+                document.getElementById('sub-taluka').value,
+                document.getElementById('sub-district').value,
+                document.getElementById('sub-state').value,
+                document.getElementById('sub-address').value,
+                document.getElementById('sub-family').value,
+                document.getElementById('sub-ayushman').value
+            ];
+
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sheetName: "Subscribers", rowData: rowData })
+            })
+            .then(() => {
+                alert("Subscriber Successfully Registered & Saved to Google Sheet!");
+                document.getElementById('subscriber-form').reset();
+            })
+            .catch(err => alert("Error: " + err));
         }
 
         function handleMerchantSubmit(e) {
             e.preventDefault();
-            alert("Merchant Successfully Registered!");
-            document.getElementById('merchant-form').reset();
+            const rowData = [
+                document.getElementById('merch-id').value,
+                document.getElementById('merch-name').value,
+                document.getElementById('merch-owner').value,
+                document.getElementById('merch-category').value,
+                document.getElementById('merch-mobile').value,
+                document.getElementById('merch-whatsapp').value,
+                document.getElementById('merch-email').value,
+                document.getElementById('merch-address').value,
+                document.getElementById('merch-pincode').value,
+                document.getElementById('merch-map').value,
+                document.getElementById('merch-photo').value,
+                document.getElementById('merch-udyam').value,
+                document.getElementById('merch-fssai').value
+            ];
+
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sheetName: "Merchants", rowData: rowData })
+            })
+            .then(() => {
+                alert("Merchant Successfully Registered & Saved to Google Sheet!");
+                document.getElementById('merchant-form').reset();
+            })
+            .catch(err => alert("Error: " + err));
         }
     </script>
 </body>
